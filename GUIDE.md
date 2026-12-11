@@ -12,7 +12,7 @@
 |---|---|---|
 | `index.html` | 메인 화면 | 거의 없음 |
 | `*.html` (공개 계산기 40개 + 분야별 모음 8개) | 계산기 페이지 (자동 생성) | 없음 |
-| `about.html` / `privacy.html` | 소개 / 개인정보처리방침 (애드센스 심사에 필요). 문의 페이지는 두지 않음 | 없음 |
+| `about.html` / `privacy.html` / `contact.html` | 소개 / 개인정보처리방침 / 문의 (애드센스 심사에 필요) | `contact.html` 이메일 주소 |
 | **`data/rates.js`** | **최저임금·보험료율·지원금 등 모든 기준 숫자** (`years` = 연도별, `ext` = 분야별) | **매년 1번** |
 | `data/who-growth.js` | 아기 성장 백분위용 WHO 기준표 | 없음 |
 | `js/calcs/*.js` | 분야별 계산기 정의 (입력칸·계산식·설명글·FAQ·검사값). 공개 40개 외 나머지는 **보류**(페이지 안 만듦) | 계산기 추가·수정 시 |
@@ -80,6 +80,7 @@ Workers & Pages → 내 프로젝트 → **새 배포 만들기(Create deploymen
 
 - **쉬운 방법:** 무료 프로그램 [VS Code](https://code.visualstudio.com/) 설치 → 파일 → 폴더 열기 → `alba-calc` 선택
   → 왼쪽 돋보기 아이콘(검색) → 위 칸에 `https://example.com`, 아래 칸에 `https://내도메인.com` 입력 → **모두 바꾸기** 버튼.
+- 같은 방법으로 `contact@example.com` 을 **내 문의용 이메일**로 바꾸세요 (`contact.html`).
 - 바꾼 뒤 2번의 "다시 올리기"를 하세요.
 
 ---
@@ -108,7 +109,7 @@ Workers & Pages → 내 프로젝트 → **새 배포 만들기(Create deploymen
 
 ### 신청 전 체크리스트
 - [ ] 내 도메인 연결 완료 (3번)
-- [ ] `example.com` 을 내 도메인으로 바꿈
+- [ ] `example.com`, `contact@example.com` 모두 바꿈
 - [ ] 구글 서치콘솔 등록 완료
 - [ ] 사이트를 2~4주 정도 운영하며 방문자가 조금이라도 생김 (권장)
 

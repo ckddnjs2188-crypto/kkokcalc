@@ -134,7 +134,7 @@ ${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j)}</scri
 function footer(scripts) {
   return `<footer class="site-footer"><div class="wrap">
   <nav aria-label="사이트 정보">
-    <a href="index.html">홈</a><a href="about.html">사이트 소개</a><a href="privacy.html">개인정보처리방침</a>
+    <a href="index.html">홈</a><a href="about.html">사이트 소개</a><a href="privacy.html">개인정보처리방침</a><a href="contact.html">문의</a>
   </nav>
   <p>기준 숫자(최저임금·보험료율 등) 마지막 확인일: <span id="lastChecked">${today}</span></p>
   <details><summary>기준 및 출처 보기</summary><ul id="sourceList">${R.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.label)}</a></li>`).join('')}</ul></details>
@@ -666,13 +666,16 @@ plainPage({ slug: 'about', title: `사이트 소개 | ${SITE_NAME}`, desc: `${SI
 <p>최저임금, 4대보험 요율, 실업급여·육아휴직 급여, 병사 봉급, 카드 우대수수료율 등 해마다 바뀌는 숫자는 공식 발표를 확인해 업데이트합니다. 각 페이지 맨 아래에 마지막 확인일과 출처를 표시하며, 아직 확정되지 않은 숫자는 계산 결과에 함께 안내합니다.</p>
 <h2>안내</h2>
 <p>모든 계산 결과는 참고용이며 법적 효력이 없습니다. 실제 권리 관계와 금액은 계약서, 기관의 결정, 개인 상황에 따라 달라질 수 있으니 각 페이지에 안내된 공식 기관에 확인해 주세요.</p>
-<p>입력한 숫자는 사용자의 브라우저 안에서만 계산되며, 서버로 전송되거나 저장되지 않습니다.</p>` });
+<p>입력한 숫자는 사용자의 브라우저 안에서만 계산되며, 서버로 전송되거나 저장되지 않습니다.</p>
+<p>오류 제보나 추가했으면 하는 계산기가 있다면 <a href="contact.html">문의 페이지</a>로 알려 주세요.</p>` });
 
 plainPage({ slug: 'privacy', title: '개인정보처리방침 | 알바생 계산기 모음', desc: '알바생 계산기 모음의 개인정보처리방침입니다. 계산에 입력한 숫자는 브라우저 안에서만 쓰이고 서버로 전송·저장되지 않습니다.', h1: '개인정보처리방침', body: `
 <p>알바생 계산기 모음(이하 '사이트')은 이용자의 개인정보를 중요하게 생각하며, 「개인정보 보호법」 등 관련 법령을 지킵니다.</p>
 <h2>1. 수집하는 개인정보</h2>
 <p>사이트는 회원가입, 로그인 기능이 없으며 이용자의 이름, 연락처 등 개인정보를 직접 수집하지 않습니다. 계산기에 입력한 숫자(시급, 근무시간, 날짜 등)는 이용자의 브라우저 안에서만 계산되며 서버로 전송되거나 저장되지 않습니다.</p>
-<h2>2. 쿠키와 광고</h2>
+<h2>2. 문의 시 받는 정보</h2>
+<p>이용자가 이메일로 문의하는 경우, 답변을 위해 이메일 주소와 문의 내용을 받습니다. 이 정보는 답변 목적으로만 사용하며, 답변 완료 후 1년 이내에 삭제합니다.</p>
+<h2>3. 쿠키와 광고</h2>
 <p>사이트는 Google 애드센스를 포함한 제3자 광고 서비스를 이용할 수 있습니다.</p>
 <ul>
 <li>Google을 포함한 제3자 공급업체는 쿠키를 사용하여 이용자가 이 사이트나 다른 웹사이트를 방문한 기록을 바탕으로 광고를 게재합니다.</li>
@@ -680,14 +683,27 @@ plainPage({ slug: 'privacy', title: '개인정보처리방침 | 알바생 계산
 <li>이용자는 <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google 광고 설정</a>에서 맞춤 광고를 사용하지 않도록 설정할 수 있습니다. 또한 <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener">www.aboutads.info</a>에서 제3자 공급업체의 맞춤 광고용 쿠키를 거부할 수 있습니다.</li>
 <li>Google의 데이터 사용 방식은 <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google 파트너 사이트 정책</a>에서 확인할 수 있습니다.</li>
 </ul>
-<h2>3. 방문 통계</h2>
+<h2>4. 방문 통계</h2>
 <p>사이트는 서비스 개선을 위해 Google 서치콘솔, 네이버 서치어드바이저, 호스팅 서비스의 익명 방문 통계를 이용할 수 있습니다. 이 통계로는 개인을 식별할 수 없습니다.</p>
-<h2>4. 쿠키 거부 방법</h2>
+<h2>5. 쿠키 거부 방법</h2>
 <p>이용자는 브라우저 설정에서 쿠키 저장을 거부하거나 삭제할 수 있습니다. 쿠키를 거부해도 계산기는 정상적으로 이용할 수 있습니다.</p>
-<h2>5. 시행일</h2>
+<h2>6. 문의처</h2>
+<p>개인정보 관련 문의는 <a href="contact.html">문의 페이지</a>의 이메일로 연락해 주세요.</p>
+<h2>7. 시행일</h2>
 <p>이 방침은 ${today}부터 적용됩니다.</p>` });
 
-/* 문의 페이지는 운영자 요청으로 두지 않습니다 (2026-12). 다시 만들려면 plainPage({ slug: 'contact', ... }) 를 추가하고 footer·sitemap 에도 넣으세요. */
+plainPage({ slug: 'contact', title: '문의 | 알바생 계산기 모음', desc: '알바생 계산기 모음에 오류 제보, 계산기 추가 요청, 제휴 문의를 보내 주세요.', h1: '문의하기', body: `
+<p>계산 결과의 오류, 추가했으면 하는 계산기, 기타 의견을 보내 주세요. 확인 후 답변드리겠습니다.</p>
+<div class="card">
+  <p style="margin:0 0 4px"><strong>이메일</strong></p>
+  <!-- ▼ [문의 이메일] contact@example.com 을 내 이메일 주소로 바꾸세요 (두 군데) -->
+  <p style="margin:0;font-size:18px"><a href="mailto:contact@example.com">contact@example.com</a></p>
+</div>
+<h2>문의 전에 확인해 주세요</h2>
+<ul>
+<li>개인적인 노동 분쟁 상담(체불, 해고 등)은 답변드리기 어렵습니다. <a href="tel:1350">고용노동부 고객상담센터 ☎ 1350</a>을 이용해 주세요.</li>
+<li>계산 오류를 알려 주실 때는 어떤 계산기에 어떤 값을 넣었는지 함께 적어 주시면 빨리 고칠 수 있습니다.</li>
+</ul>` });
 
 /* ============================== 404 ============================== */
 write('404.html', head({ slug: '404', title: '페이지를 찾을 수 없어요 | 알바생 계산기 모음', desc: '요청하신 페이지가 없습니다.', jsonld: [] }).replace('<link rel="canonical" href="https://example.com/404">\n', '<meta name="robots" content="noindex">\n') +
@@ -698,7 +714,7 @@ write('404.html', head({ slug: '404', title: '페이지를 찾을 수 없어요 
 /* ============================== sitemap / robots ============================== */
 SPECS.forEach(enginePage);
 CATS.forEach(hubPage);
-const pages = ['index', ...CATS.map(c => c.hub), ...ALL.map(c => c.slug), 'about', 'privacy'];
+const pages = ['index', ...CATS.map(c => c.hub), ...ALL.map(c => c.slug), 'about', 'privacy', 'contact'];
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <!-- example.com 을 실제 도메인으로 바꾸세요 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
