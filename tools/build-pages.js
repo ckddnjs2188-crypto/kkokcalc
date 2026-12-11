@@ -16,7 +16,7 @@ const SITE = 'https://calc.saidalab.com'; // 사이트 도메인 (끝에 / 없�
 const SITE_NAME = '꼭맞는 계산기'; // ← 사이트 이름 (바꾸면 모든 페이지에 반영)
 // ▼ 아래 3개는 받으면 따옴표 안에 값만 넣으세요. 이 스크립트를 실행하면 모든 페이지에 자동으로 들어갑니다.
 const GOOGLE_VERIFY = '';   // 구글 서치콘솔 content="..." 안의 값
-const NAVER_VERIFY = '';    // 네이버 서치어드바이저 content="..." 안의 값
+const NAVER_VERIFY = '8bbb292170e5b5730df7a58e2984593def7dae96';    // 네이버 서치어드바이저 content="..." 안의 값
 const ADSENSE_CLIENT = '';  // 애드센스 게시자 ID, 예: 'ca-pub-1234567890123456'
 const CONTACT_EMAIL = 'kkokcalc@gmail.com'; // 문의 페이지에 공개되는 이메일 (사이트 전용 메일)
 const GA_ID = 'G-9NY88MDB8Z'; // 구글 애널리틱스 측정 ID (방문자 통계, 운영자만 봄)
