@@ -12,13 +12,14 @@ const path = require('path');
 const OUT = path.join(__dirname, '..');
 const C = require(path.join(OUT, 'js/calc-core.js'));
 const R = C.RATES;
-const SITE = 'https://example.com'; // ← 실제 도메인으로 바꾸세요 (끝에 / 없이)
+const SITE = 'https://saidalab.com'; // 사이트 도메인 (끝에 / 없이)
 const SITE_NAME = '꼭맞는 계산기'; // ← 사이트 이름 (바꾸면 모든 페이지에 반영)
 // ▼ 아래 3개는 받으면 따옴표 안에 값만 넣으세요. 이 스크립트를 실행하면 모든 페이지에 자동으로 들어갑니다.
 const GOOGLE_VERIFY = '';   // 구글 서치콘솔 content="..." 안의 값
 const NAVER_VERIFY = '';    // 네이버 서치어드바이저 content="..." 안의 값
 const ADSENSE_CLIENT = '';  // 애드센스 게시자 ID, 예: 'ca-pub-1234567890123456'
 const CONTACT_EMAIL = 'kkokcalc@gmail.com'; // 문의 페이지에 공개되는 이메일 (사이트 전용 메일)
+const GA_ID = 'G-9NY88MDB8Z'; // 구글 애널리틱스 측정 ID (방문자 통계, 운영자만 봄)
 // 사이트에 보여줄 두 해 (rates.js 에 두 해 모두 있어야 함)
 const Y1 = 2026, Y2 = 2027;
 const W1 = R.years[Y1].minimumWage, W2 = R.years[Y2].minimumWage;
@@ -118,7 +119,10 @@ ${GOOGLE_VERIFY && slug === 'index' ? `<meta name="google-site-verification" con
 <!-- ▼ [네이버 서치어드바이저 인증] 네이버에서 받은 메타태그 한 줄(<meta name="naver-site-verification" ...>)을 이 줄 바로 아래에 붙여넣으세요. index.html 에만 넣으면 됩니다. -->
 
 <!-- ▼ [구글 애드센스] 애드센스에서 받은 <script async src="https://pagead2.googlesyndication.com/..."></script> 코드를 이 줄 바로 아래에 붙여넣으세요 (모든 페이지) -->
-
+${GA_ID ? `<!-- 구글 애널리틱스 (방문자 통계) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(GA_ID)}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${esc(GA_ID)}');</script>
+` : ''}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="css/style.css">
@@ -685,7 +689,9 @@ plainPage({ slug: 'privacy', title: '개인정보처리방침 | 알바생 계산
 <li>Google의 데이터 사용 방식은 <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google 파트너 사이트 정책</a>에서 확인할 수 있습니다.</li>
 </ul>
 <h2>4. 방문 통계</h2>
-<p>사이트는 서비스 개선을 위해 Google 서치콘솔, 네이버 서치어드바이저, 호스팅 서비스의 익명 방문 통계를 이용할 수 있습니다. 이 통계로는 개인을 식별할 수 없습니다.</p>
+<p>사이트는 서비스 개선을 위해 Google 애널리틱스를 사용합니다. Google 애널리틱스는 쿠키를 이용해 방문 페이지, 머문 시간, 접속 기기·지역(대략) 같은 이용 기록을 모으며, 사이트 운영자는 이를 개인을 알아볼 수 없는 통계 형태로만 봅니다. 계산기에 입력한 숫자는 수집하지 않습니다.</p>
+<p>Google 애널리틱스 수집을 원하지 않으면 <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google 애널리틱스 차단 부가기능</a>을 설치하거나 브라우저에서 쿠키를 거부할 수 있습니다. Google의 데이터 처리 방식은 <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google 파트너 사이트 정책</a>에서 확인할 수 있습니다.</p>
+<p>이 밖에 Google 서치콘솔, 네이버 서치어드바이저, 호스팅 서비스의 익명 방문 통계를 이용할 수 있습니다.</p>
 <h2>5. 쿠키 거부 방법</h2>
 <p>이용자는 브라우저 설정에서 쿠키 저장을 거부하거나 삭제할 수 있습니다. 쿠키를 거부해도 계산기는 정상적으로 이용할 수 있습니다.</p>
 <h2>6. 문의처</h2>
@@ -706,7 +712,7 @@ plainPage({ slug: 'contact', title: '문의 | 알바생 계산기 모음', desc:
 </ul>` });
 
 /* ============================== 404 ============================== */
-write('404.html', head({ slug: '404', title: '페이지를 찾을 수 없어요 | 알바생 계산기 모음', desc: '요청하신 페이지가 없습니다.', jsonld: [] }).replace('<link rel="canonical" href="https://example.com/404">\n', '<meta name="robots" content="noindex">\n') +
+write('404.html', head({ slug: '404', title: '페이지를 찾을 수 없어요 | 알바생 계산기 모음', desc: '요청하신 페이지가 없습니다.', jsonld: [] }).replace(`<link rel="canonical" href="${SITE}/404">\n`, '<meta name="robots" content="noindex">\n') +
 `<main class="wrap"><h1>페이지를 찾을 수 없어요</h1><p class="lead">주소가 바뀌었거나 없는 페이지예요. 아래 계산기 중에서 찾아보세요.</p>
 <ul class="calc-list">${CATS.map(c => `<li><a href="${c.hub}.html"><span class="t">${c.name}</span><span class="d">${c.desc}</span></a></li>`).join('')}</ul></main>
 ` + footer(''));
@@ -716,7 +722,6 @@ SPECS.forEach(enginePage);
 CATS.forEach(hubPage);
 const pages = ['index', ...CATS.map(c => c.hub), ...ALL.map(c => c.slug), 'about', 'privacy', 'contact'];
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
-<!-- example.com 을 실제 도메인으로 바꾸세요 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages.map(p => `  <url><loc>${url(p)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
 </urlset>
@@ -724,7 +729,6 @@ ${pages.map(p => `  <url><loc>${url(p)}</loc><lastmod>${today}</lastmod></url>`)
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *
 Allow: /
 
-# example.com 을 실제 도메인으로 바꾸세요
 Sitemap: ${SITE}/sitemap.xml
 `);
 console.log('built', pages.length + 1, 'pages (계산기 ' + ALL.length + '개)');

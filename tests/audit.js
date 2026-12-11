@@ -9,6 +9,9 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
+// 사이트 도메인은 tools/build-pages.js 의 SITE 값을 그대로 읽어서 검사
+const SITE_URL = require('fs').readFileSync(path.join(ROOT, 'tools/build-pages.js'), 'utf8').match(/^const SITE = '([^']+)'/m)[1];
+const SITE_RE = SITE_URL.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 const H = require('../js/helpers.js');
 const E = require('../js/engine.js');
 const C = require('../js/calc-core.js');
@@ -456,7 +459,7 @@ round(9, 'HTML 구조 (주석·JSON-LD·h1·title·설명·canonical·OG·id 중
     ok(title.length >= 10 && title.length <= 90, `${f} title 길이 ${title.length}`);
     ok(f === '404.html' || (desc.length >= 40 && desc.length <= 200), `${f} description 길이 ${desc.length}`);
     ok(/<html lang="ko">/.test(h), `${f} lang=ko 없음`); ok(/name="viewport"/.test(h), `${f} viewport 없음`);
-    if (f !== '404.html') { ok(h.includes(`<link rel="canonical" href="https://example.com/${slug === 'index' ? '' : slug}">`), `${f} canonical 이상`); ok(/property="og:title"/.test(h) && /property="og:image"/.test(h), `${f} OG 없음`); }
+    if (f !== '404.html') { ok(h.includes(`<link rel="canonical" href="${SITE_URL}/${slug === 'index' ? '' : slug}">`), `${f} canonical 이상`); ok(/property="og:title"/.test(h) && /property="og:image"/.test(h), `${f} OG 없음`); }
     else ok(/name="robots" content="noindex"/.test(h), '404 noindex 없음');
     const ids = (h.match(/\sid="([^"]+)"/g) || []).map(x => x.slice(5, -1)); ok(ids.length === new Set(ids).size, `${f} id 중복: ${ids.filter((x, i) => ids.indexOf(x) !== i).join(',')}`);
     if (PUBLISH.includes(slug)) { ok(/참고용/.test(h) && /법적 효력이 없/.test(h), `${f} 안내문(참고용·법적 효력 없음) 없음`); ok(/FAQPage/.test(h), `${f} FAQ JSON-LD 없음`); ok(/<section class="faq">/.test(h), `${f} FAQ 없음`); ok(/class="ad-slot"/.test(h), `${f} 광고 자리 없음`); }
@@ -465,14 +468,14 @@ round(9, 'HTML 구조 (주석·JSON-LD·h1·title·설명·canonical·OG·id 중
 });
 
 round(10, '사이트맵·공개 목록 일치, 비공개 계산기 노출 없음', () => {
-  const sm = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'), locs = [...sm.matchAll(/<loc>https:\/\/example\.com\/([^<]*)<\/loc>/g)].map(m => m[1] || 'index');
+  const sm = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8'), locs = [...sm.matchAll(new RegExp('<loc>' + SITE_RE + '/([^<]*)</loc>', 'g'))].map(m => m[1] || 'index');
   const expectPages = new Set(HTML.filter(f => f !== '404.html').map(f => f.replace('.html', '')));
   ok(locs.length === expectPages.size, `사이트맵 ${locs.length}개 / 페이지 ${expectPages.size}개`);
   locs.forEach(l => ok(expectPages.has(l), `사이트맵에 있는데 파일 없음: ${l}`));
   PUBLISH.forEach(s => ok(HTML.includes(s + '.html'), `공개 계산기 페이지 없음: ${s}`) && ok(locs.includes(s), `사이트맵에 없음: ${s}`));
   UNPUBLISHED.forEach(s => { ok(!HTML.includes(s + '.html'), `비공개인데 페이지 있음: ${s}`); Object.keys(pageText).forEach(f => ok(!pageText[f].includes(`href="${s}.html"`), `${f} 가 비공개 ${s} 로 링크`)); });
   const idx = strip(pageText['index.html']); ok(idx.includes(`계산기 ${PUBLISH.length}개`), `메인 계산기 개수가 ${PUBLISH.length}개가 아님`);
-  ok(/Sitemap: https:\/\/example\.com\/sitemap\.xml/.test(fs.readFileSync(path.join(ROOT, 'robots.txt'), 'utf8')), 'robots.txt 사이트맵 줄');
+  ok(new RegExp('Sitemap: ' + SITE_RE + '/sitemap\\.xml').test(fs.readFileSync(path.join(ROOT, 'robots.txt'), 'utf8')), 'robots.txt 사이트맵 줄');
   ['life', 'wedding', 'pet'].forEach(c => ok(!HTML.includes({ life: 'life-calculators.html', wedding: 'wedding-calculators.html', pet: 'pet-calculators.html' }[c]), `빈 분야 페이지 남음: ${c}`));
 });
 
