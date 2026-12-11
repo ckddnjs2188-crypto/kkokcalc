@@ -12,7 +12,7 @@
  * ===================================================================== */
 (function (root) {
   var RATES = {
-    lastChecked: '2026-12-04',
+    lastChecked: '2026-12-11',
 
     /* 연도별 숫자 */
     years: {
@@ -87,6 +87,15 @@
         min: 700000,
         sixPlusSixMax: [2500000, 2500000, 3000000, 3500000, 4000000, 4500000] // 6+6 부모육아휴직제 1~6개월 상한
       },
+      // 출산전후휴가 급여 (출산전후휴가 급여등 상한액 고시, 찾기 쉬운 생활법령 2026-11-15 기준 확인)
+      maternityLeave: {
+        cap30: 2200000, // 고용보험이 주는 급여 30일당 상한 (90일 660만, 100일 7,333,330, 120일 880만)
+        // 전체 휴가일수 / 회사가 통상임금을 주는 처음 기간(유급) / 고용보험이 주는 마지막 기간
+        kinds: { one: { days: 90, first: 60 }, preemie: { days: 100, first: 60 }, multi: { days: 120, first: 75 } },
+        insuredDays: 180, // 피보험단위기간 180일 이상
+        spouseDays: 20, spouseCap: 1684210, // 배우자 출산휴가 20일, 우선지원대상기업 급여 상한
+        uninsured: 1500000 // 고용보험 미적용자 출산급여 총액
+      },
       // 아동·출산 지원 (2027.7. 이후 출생아는 '아이맞이지원금·아동기본수당' 개편 예정)
       childSupport: {
         parentBenefit0: 1000000, // 부모급여 0세(0~11개월) 월
@@ -150,6 +159,7 @@
 
     /* 확인한 출처 (사이트 하단 '기준 및 출처'에 표시됨) */
     sources: [
+      { label: '출산전후휴가 급여 상한·하한, 배우자 출산휴가 급여 (찾기 쉬운 생활법령, 2026-11-15 기준)', url: 'https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1379&itrfldNo=3&itritmNo=1&itrrlNo=3' },
       { label: '2026년 0~2세 부모보육료 기준단가 (인천광역시)', url: 'https://www.incheon.go.kr/earlychild/EC030301' },
       { label: '2027년 최저임금 시간급 10,700원 고시 (고용노동부)', url: 'https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19744' },
       { label: '연도별 최저임금 결정현황 (최저임금위원회)', url: 'https://www.minimumwage.go.kr/minWage/policy/decisionMain.do' },

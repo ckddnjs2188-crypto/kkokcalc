@@ -147,6 +147,10 @@ round(3, '독립 재구현과 무작위 입력 교차검증', () => {
     const pw = ri(50, 800) * 10000, pm = ri(1, 18), six = pick(['y', 'n']), pl = run('parental-leave-pay', { wage: pw, months: pm, six }).values;
     let pt = 0; for (let i = 0; i < pm; i++) pt += six === 'y' ? sixRef(pw, i) : leaveRef(pw, i);
     near(pl.total, pt, 0, `parental-leave w=${pw} m=${pm} six=${six}`);
+    // 출산휴가 급여 (처음 60·75일 회사 통상임금 전액, 나머지 고용보험 30일당 220만 상한)
+    const mw = ri(50, 800) * 10000 + pick([0, 3333, 7777]), mk = pick(['one', 'multi', 'preemie']), ml = run('maternity-leave-pay', { wage: mw, kind: mk }).values;
+    const [mDays, mFirst] = { one: [90, 60], multi: [120, 75], preemie: [100, 60] }[mk], mGov = Math.floor(Math.min(mw, 22e5) * (mDays - mFirst) / 30 / 10 + 1e-9) * 10;
+    near(ml.emp, Math.floor(mw * mFirst / 30 + 1e-9), 0, `maternity emp w=${mw} ${mk}`); near(ml.gov, mGov, 0, `maternity gov w=${mw} ${mk}`); near(ml.total, ml.emp + ml.gov, 0, 'maternity total');
     // 부부 6+6
     const wa = ri(50, 800) * 10000, wb = ri(50, 800) * 10000, ma = ri(0, 18), mb = ri(0, 18), dp = run('dual-parental-leave', { wa, ma, wb, mb }).values;
     const both = ma > 0 && mb > 0; let s6 = 0; for (let i = 0; i < ma; i++) s6 += both ? sixRef(wa, i) : leaveRef(wa, i); for (let i = 0; i < mb; i++) s6 += both ? sixRef(wb, i) : leaveRef(wb, i);
@@ -383,6 +387,7 @@ round(6, '단조성 (입력이 커지면 결과가 줄지 않아야 함)', () =>
   mono('first-home-acq-tax', 'total', 'price', { big: 'small', first: true }, steps(1e8, 11.9e8, 300));
   mono('unemployment-benefit', 'total', 'pay', { dh: 8, yrs: '2' }, steps(5e5, 1e7, 200));
   mono('parental-leave-pay', 'total', 'wage', { months: 12 }, steps(3e5, 8e6, 200));
+  mono('maternity-leave-pay', 'total', 'wage', { kind: 'preemie' }, steps(3e5, 8e6, 200));
   mono('employee-cost', 'total', 'pay', { ia: 1.47, sev: true }, steps(3e5, 1e7, 200));
   mono('card-fee', 'fee', 'month', { annual: 2e8, check: 30 }, steps(0, 5e7, 100));
   mono('daily-worker-tax', 'tax', 'pay', { paid: 'daily' }, steps(1e5, 1e6, 300));
@@ -414,6 +419,7 @@ round(7, '설명글·FAQ 숫자가 기준 숫자와 일치', () => {
   const has = (f, s, why) => ok(strip(pageText[f] || '').includes(s), `${f}: '${s}' 없음 (${why})`);
   has('index.html', '10,320원', '2026 최저시급'); has('index.html', '10,700원', '2027 최저시급');
   has('unemployment-benefit.html', '68,100원', '실업급여 상한'); has('unemployment-benefit.html', '66,048원', '2026 하한(8시간)');
+  has('maternity-leave-pay.html', '2,200,000원', '출산휴가 급여 상한'); has('maternity-leave-pay.html', '1,684,210원', '배우자 출산휴가 상한');
   has('parental-leave-pay.html', '2,500,000원', '육아휴직 1~3개월 상한'); has('parental-leave-pay.html', '1,600,000원', '7개월~ 상한');
   has('card-fee.html', '0.4%', '영세 신용'); ok(!strip(pageText['speeding-fine.html']).includes('120점'), 'speeding-fine: 미확인 스쿨존 벌점(120점) 표시'); has('card-fee.html', '1.45%', '30억 이하 신용');
   has('yellow-umbrella-tax.html', '6,000,000원', '4천만 이하 한도');
@@ -429,7 +435,7 @@ round(7, '설명글·FAQ 숫자가 기준 숫자와 일치', () => {
   ok(!strip(pageText['jeonse-vs-wolse.html']).includes('연 2%대'), 'jeonse-vs-wolse: 확인 안 된 정책대출 금리 표시');
   // 설명글의 예시 숫자를 계산기로 다시 계산
   const ex = [['freelancer-tax-refund', { income: 2e7, exp: 64.1, people: 1 }, 'refund', 362120, '약 36만 원 환급'], ['parental-leave-pay', { wage: 3e6, months: 12, six: 'n' }, 'total', 23.1e6, '2,310만 원'],
-    ['dual-parental-leave', { wa: 3e6, ma: 6, wb: 4e6, mb: 6 }, 'six', 36.5e6, '3,650만 원'], ['first-home-acq-tax', { price: 5e8, big: 'small', first: true }, 'total', 3.5e6, '350만 원'],
+    ['dual-parental-leave', { wa: 3e6, ma: 6, wb: 4e6, mb: 6 }, 'six', 36.5e6, '3,650만 원'], ['maternity-leave-pay', { wage: 3e6, kind: 'one' }, 'total', 8.2e6, '820만 원'], ['maternity-leave-pay', { wage: 2e6, kind: 'one' }, 'total', 6e6, '600만 원'], ['first-home-acq-tax', { price: 5e8, big: 'small', first: true }, 'total', 3.5e6, '350만 원'],
     ['card-fee', { annual: 2e8, month: 1.5e7, check: 30 }, 'fee', 48750, '48,750원'], ['simple-vat', { sales: 6e7, rate: '15', buy: 3e7, card: 5e7 }, 'tax', 1e5, '10만 원'],
     ['yellow-umbrella-tax', { inc: 3e7, other: 15e5, pay: 3e6 }, 'save', 495000, '49.5만 원'], ['employee-cost', { pay: 2.5e6, ia: 1.47, sev: true }, 'total', 2994253, '299만 원'],
     ['njob-health-insurance', { biz: 3e7 }, 'monthly', 67780, '6.8만 원'], ['child-benefit-total', { order: '1', age: '9', region: 'metro' }, 'total', 30.8e6, '3,080만 원'],
@@ -616,6 +622,7 @@ const tailRounds = () => {
       [y6.employmentWorker, .009, '고용보험 근로자 0.9%'], [y7.employmentMinMonthlyPay, 800000, '2027 고용보험 월 보수 80만'],
       [X.unemployment.byYear[2026].dailyMax, 68100, '2026 실업급여 상한'], [X.unemployment.replaceRate, .6, '평균임금 60%'],
       [X.parentalLeave.months1to3.max, 2500000, '육아휴직 1~3개월 상한'], [X.parentalLeave.months4to6.max, 2000000, '4~6개월 상한'], [X.parentalLeave.months7plus.max, 1600000, '7개월~ 상한'], [X.parentalLeave.min, 700000, '하한'],
+      [X.maternityLeave.cap30, 2200000, '출산휴가 급여 30일 상한 220만'], [X.maternityLeave.kinds.one.days, 90, '출산휴가 90일'], [X.maternityLeave.kinds.one.first, 60, '처음 60일 유급'], [X.maternityLeave.kinds.multi.days, 120, '다태아 120일'], [X.maternityLeave.kinds.multi.first, 75, '다태아 75일 유급'], [X.maternityLeave.kinds.preemie.days, 100, '미숙아 100일'], [X.maternityLeave.spouseDays, 20, '배우자 출산휴가 20일'], [X.maternityLeave.spouseCap, 1684210, '배우자 출산휴가 급여 상한'], [X.maternityLeave.uninsured, 1500000, '미적용자 출산급여 150만'], [X.maternityLeave.insuredDays, 180, '피보험단위기간 180일'],
       [X.childSupport.parentBenefit0, 1000000, '부모급여 0세'], [X.childSupport.parentBenefit1, 500000, '부모급여 1세'], [X.childSupport.firstMeeting1, 2000000, '첫만남 첫째'], [X.childSupport.firstMeeting2, 3000000, '첫만남 둘째 이상'],
       [X.childSupport.childAllowanceByRegion.metro, 100000, '아동수당 수도권'], [X.childSupport.childAllowanceByRegion.nonmetro, 105000, '아동수당 비수도권'], [X.childSupport.childAllowanceByRegion.decline, 110000, '인구감소 우대'], [X.childSupport.childAllowanceByRegion.special, 120000, '인구감소 특별'],
       [X.childSupport.childAllowanceAgeByYear[2026], 9, '아동수당 9세 미만'], [X.childSupport.daycareVoucher[0], 584000, '0세반 보육료'],

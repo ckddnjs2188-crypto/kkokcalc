@@ -47,7 +47,7 @@ const CATS = [
   { id: 'side', hub: 'side-job-calculators', name: '부업·프리랜서', icon: '🛵', desc: '3.3% 종합소득세 환급, 직장인 N잡 건강보험료, 강사료 기타소득·사업소득 세금', consult: '<a href="tel:126">국세상담센터 ☎ 126</a>(세금), 국민건강보험공단 ☎ 1577-1000(보험료)' },
   { id: 'military', hub: 'military-calculators', name: '군대', icon: '🎖️', desc: '병사 월급 총액, 장병내일준비적금, 전역할 때 모이는 돈, 사회복무요원 소집해제일', consult: '<a href="tel:15889090">병무청 민원상담 ☎ 1588-9090</a> 또는 소속 부대' },
   { id: 'study', hub: 'student-calculators', name: '학생·수험', icon: '📚', desc: '고등학교 내신 등급 (9등급제·5등급제)', consult: '재학 중인 학교 또는 관할 교육청' },
-  { id: 'baby', hub: 'baby-calculators', name: '임신·육아', icon: '👶', desc: '부부 육아휴직(6+6), 부모급여·아동수당 총액, 어린이집 vs 가정양육, 아기 성장 백분위', consult: '<a href="tel:129">보건복지상담센터 ☎ 129</a> 또는 담당 의사' },
+  { id: 'baby', hub: 'baby-calculators', name: '임신·육아', icon: '👶', desc: '출산휴가 급여, 부부 육아휴직(6+6), 부모급여·아동수당 총액, 어린이집 vs 가정양육, 아기 성장 백분위', consult: '<a href="tel:129">보건복지상담센터 ☎ 129</a> 또는 담당 의사' },
   { id: 'biz', hub: 'business-calculators', name: '자영업', icon: '🏪', desc: '간이과세자 부가세, 직원 인건비, 카드수수료, 노란우산공제 절세', consult: '<a href="tel:126">국세상담센터 ☎ 126</a> 또는 <a href="tel:15330100">소상공인시장진흥공단 ☎ 1533-0100</a>' },
   { id: 'home', hub: 'housing-calculators', name: '집·이사', icon: '🏠', desc: '복비(중개보수), 청약 가점, 전세 vs 월세, 전세대출 이자, 생애최초 취득세, 깡통전세 위험도', consult: '공인중개사·법무사 또는 <a href="tel:15669009">주택도시기금 ☎ 1566-9009</a>' },
   { id: 'car', hub: 'car-calculators', name: '차·교통', icon: '🚗', desc: '자동차세 연납 할인, 과속 과태료·범칙금', consult: '관할 시·군·구청(자동차세) 또는 경찰청 민원콜센터 ☎ 182' },
@@ -71,7 +71,7 @@ const PUBLISH = new Set([
   // 군대
   'soldier-pay-total', 'soldier-savings', 'discharge-money', 'social-service-date',
   // 임신·육아
-  'dual-parental-leave', 'child-benefit-total', 'daycare-vs-home', 'baby-growth-percentile',
+  'maternity-leave-pay', 'dual-parental-leave', 'child-benefit-total', 'daycare-vs-home', 'baby-growth-percentile',
   // 자영업
   'simple-vat', 'employee-cost', 'card-fee', 'yellow-umbrella-tax',
   // 차·교통
@@ -152,7 +152,7 @@ ${scripts}
 `;
 }
 
-const disclaimer = (cat = 'work') => `<div class="disclaimer" role="note"><strong>꼭 읽어주세요.</strong> 이 결과는 입력한 값으로 계산한 <strong>참고용</strong>이며 법적 효력이 없습니다. 실제 계약 내용, 기관의 최종 결정, 개인 상황에 따라 달라질 수 있어요. 정확한 확인은 ${catOf(cat).consult}에 문의하세요.</div>`;
+const disclaimer = (cat = 'work', consult) => `<div class="disclaimer" role="note"><strong>꼭 읽어주세요.</strong> 이 결과는 입력한 값으로 계산한 <strong>참고용</strong>이며 법적 효력이 없습니다. 실제 계약 내용, 기관의 최종 결정, 개인 상황에 따라 달라질 수 있어요. 정확한 확인은 ${consult || catOf(cat).consult}에 문의하세요.</div>`;
 const ad = n => `<div class="ad-slot"><!-- [애드센스 광고 자리 ${n}] 승인 후 '광고 단위' 코드를 이 줄 아래에 붙여넣으세요 --></div>`;
 
 function faqHtml(faqs) {
@@ -180,7 +180,8 @@ const SEARCH_ALIAS = {
   'soldier-savings': '병사 적금 군적금 장병적금',
   'discharge-money': '병사 전역 모이는돈',
   'severance-check': '퇴직금',
-  'parental-leave-pay': '육휴 육아휴직급여',
+  'parental-leave-pay': '육휴 육아휴직급여 월급 매달',
+  'maternity-leave-pay': '출산휴가 출산전후휴가 산휴 출산급여 배우자 아빠 출산',
   'car-tax-prepay': '자동차세 연납 세금',
   'speeding-fine': '딱지 과태료 범칙금 속도위반',
   'simple-vat': '부가세 부가가치세 세금',
@@ -238,7 +239,7 @@ function enginePage(s) {
   <h1>${s.h1 || s.name}</h1>
   <p class="lead">${s.lead}</p>
 ${Engine.formHtml(s)}
-  ${disclaimer(s.cat)}
+  ${disclaimer(s.cat, s.consult)}
   ${ad(1)}
   <article class="guide">
 ${s.article(H)}
