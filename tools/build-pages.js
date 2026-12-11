@@ -18,6 +18,7 @@ const SITE_NAME = '꼭맞는 계산기'; // ← 사이트 이름 (바꾸면 모�
 const GOOGLE_VERIFY = '';   // 구글 서치콘솔 content="..." 안의 값
 const NAVER_VERIFY = '';    // 네이버 서치어드바이저 content="..." 안의 값
 const ADSENSE_CLIENT = '';  // 애드센스 게시자 ID, 예: 'ca-pub-1234567890123456'
+const CONTACT_EMAIL = 'kkokcalc@gmail.com'; // 문의 페이지에 공개되는 이메일 (사이트 전용 메일)
 // 사이트에 보여줄 두 해 (rates.js 에 두 해 모두 있어야 함)
 const Y1 = 2026, Y2 = 2027;
 const W1 = R.years[Y1].minimumWage, W2 = R.years[Y2].minimumWage;
@@ -696,8 +697,7 @@ plainPage({ slug: 'contact', title: '문의 | 알바생 계산기 모음', desc:
 <p>계산 결과의 오류, 추가했으면 하는 계산기, 기타 의견을 보내 주세요. 확인 후 답변드리겠습니다.</p>
 <div class="card">
   <p style="margin:0 0 4px"><strong>이메일</strong></p>
-  <!-- ▼ [문의 이메일] contact@example.com 을 내 이메일 주소로 바꾸세요 (두 군데) -->
-  <p style="margin:0;font-size:18px"><a href="mailto:contact@example.com">contact@example.com</a></p>
+  <p style="margin:0;font-size:18px"><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
 </div>
 <h2>문의 전에 확인해 주세요</h2>
 <ul>

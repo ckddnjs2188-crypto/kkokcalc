@@ -540,12 +540,15 @@ const tailRounds = () => {
     Object.values(SPECS).forEach(s => { const a = strip(s.article(H) + s.faqs.map(x => x.q + x.a).join(' ')); ok(!BAD_TEXT.test(a), `${s.slug} 설명글에 이상한 글자`); });
   });
   round(17, '개인정보·옛 이름·자리표시 실수 없음', () => {
+    const SITE_EMAIL = 'kkokcalc@gmail.com'; // 공개해도 되는 유일한 이메일 (사이트 전용, 운영자가 정함 2026-12)
     const files = HTML.concat(['sitemap.xml', 'robots.txt', 'GUIDE.md', 'data/rates.js', 'js/ui.js', 'js/engine.js', 'js/helpers.js', 'js/calc-core.js', 'tools/build-pages.js'], fs.readdirSync(path.join(ROOT, 'js/calcs')).map(f => 'js/calcs/' + f));
     files.forEach(f => { const t = fs.readFileSync(path.join(ROOT, f), 'utf8');
       ok(!/serveone|hcw\d|@[a-z0-9-]+\.co\.kr/i.test(t), `${f}: 개인 이메일/회사 도메인`);
-      ok(!/[A-Za-z0-9._%+-]+@(?!example\.com)[A-Za-z0-9.-]+\.[a-z]{2,}/.test(t.replace(/@context|@type|@media|@import|@keyframes/g, '')), `${f}: example.com 이 아닌 이메일 주소`);
+      const emails = (t.replace(/@context|@type|@media|@import|@keyframes/g, '').match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/g) || []);
+      emails.forEach(e => ok(e === SITE_EMAIL || /@example\.com$/.test(e), `${f}: 허용하지 않은 이메일 주소 ${e}`));
       if (f.endsWith('.html')) { ok(!/알바생 계산기 모음/.test(t), `${f}: 옛 사이트 이름`); ok(!/TODO|lorem|\$\{/.test(t), `${f}: TODO/템플릿 문자열`); } });
-    ok(strip(pageText['contact.html']).includes('contact@example.com'), '문의 페이지 자리표시 이메일');
+    ok(strip(pageText['contact.html']).includes(SITE_EMAIL), '문의 페이지에 사이트 전용 이메일');
+    ok(!/contact@example\.com/.test(pageText['contact.html']), '문의 페이지에 자리표시 이메일이 남아 있음');
   });
   round(18, '날짜 경계 (말일·윤년·연말)', () => {
     const starts = ['2024-01-31', '2024-02-29', '2025-02-28', '2025-03-31', '2025-08-31', '2025-12-31', '2026-01-01', '2026-01-31', '2027-11-30'];
