@@ -12,7 +12,7 @@ const path = require('path');
 const OUT = path.join(__dirname, '..');
 const C = require(path.join(OUT, 'js/calc-core.js'));
 const R = C.RATES;
-const SITE = 'https://saidalab.com'; // 사이트 도메인 (끝에 / 없이)
+const SITE = 'https://calc.saidalab.com'; // 사이트 도메인 (끝에 / 없이)
 const SITE_NAME = '꼭맞는 계산기'; // ← 사이트 이름 (바꾸면 모든 페이지에 반영)
 // ▼ 아래 3개는 받으면 따옴표 안에 값만 넣으세요. 이 스크립트를 실행하면 모든 페이지에 자동으로 들어갑니다.
 const GOOGLE_VERIFY = '';   // 구글 서치콘솔 content="..." 안의 값

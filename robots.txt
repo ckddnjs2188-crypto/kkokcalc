@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://saidalab.com/sitemap.xml
+Sitemap: https://calc.saidalab.com/sitemap.xml
