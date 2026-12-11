@@ -156,6 +156,13 @@ round(3, '독립 재구현과 무작위 입력 교차검증', () => {
     { const mn = ri(1, 4), mc = run('maternity-leave-pay', { wage: mw, kind: mk, now: mn }).values, bi = Math.min(mn, Math.ceil(mDays / 30)) - 1, s = bi * 30, e = Math.min(s + 30, mDays);
       const cE = d => Math.floor(mw * Math.min(d, mFirst) / 30 + 1e-9), cG = d => Math.floor(Math.min(mw, 22e5) * Math.max(0, d - mFirst) / 30 / 10 + 1e-9) * 10;
       near(mc.cur, cE(e) - cE(s) + cG(e) - cG(s), 0, `maternity 이번 달 w=${mw} ${mk} now=${mn}`); }
+    // 위고비·마운자로 증량 일정 (허가사항: 4주마다 한 단계, 펜 1개 = 4주분)
+    { const drug = pick(['wegovy', 'mounjaro']), tg = pick(['5', '7.5', '10', '12.5', '15']), wk = ri(1, 156), q1 = pick([0, ri(10, 60) * 10000]), q2 = pick([0, ri(10, 80) * 10000]);
+      const sd = new Date(Date.UTC(ri(2026, 2028), ri(0, 11), ri(1, 28))), sIso = sd.toISOString().slice(0, 10), gv = run('glp1-schedule-cost', { drug, target: tg, start: sIso, weeks: wk, p1: q1, p2: q2 }).values;
+      const nSteps = drug === 'wegovy' ? 5 : (Number(tg) - 2.5) / 2.5 + 1, nPens = Math.ceil(wk / 4), nTit = Math.min(nSteps - 1, nPens), c1 = q1 || q2, c2 = q2 || c1;
+      near(gv.steps, nSteps, 0, `glp1 단계 ${drug} ${tg}`); near(gv.pens, nPens, 0, `glp1 펜 ${wk}주`); near(gv.tit, nTit, 0, 'glp1 증량 펜');
+      near(gv.cost, nTit * c1 + (nPens - nTit) * c2, 0, `glp1 비용 ${q1}/${q2}`);
+      ok(gv.reach === new Date(sd.getTime() + (nSteps - 1) * 28 * 864e5).toISOString().slice(0, 10), `glp1 유지 도달일 ${sIso} ${drug} ${tg} → ${gv.reach}`); }
     // 부부 6+6
     const wa = ri(50, 800) * 10000, wb = ri(50, 800) * 10000, ma = ri(0, 18), mb = ri(0, 18), dp = run('dual-parental-leave', { wa, ma, wb, mb }).values;
     const both = ma > 0 && mb > 0; let s6 = 0; for (let i = 0; i < ma; i++) s6 += both ? sixRef(wa, i) : leaveRef(wa, i); for (let i = 0; i < mb; i++) s6 += both ? sixRef(wb, i) : leaveRef(wb, i);
@@ -424,6 +431,7 @@ round(7, '설명글·FAQ 숫자가 기준 숫자와 일치', () => {
   const has = (f, s, why) => ok(strip(pageText[f] || '').includes(s), `${f}: '${s}' 없음 (${why})`);
   has('index.html', '10,320원', '2026 최저시급'); has('index.html', '10,700원', '2027 최저시급');
   has('unemployment-benefit.html', '68,100원', '실업급여 상한'); has('unemployment-benefit.html', '66,048원', '2026 하한(8시간)');
+  has('glp1-schedule-cost.html', '0.25mg', '위고비 시작 용량'); has('glp1-schedule-cost.html', '15mg', '마운자로 최대'); has('glp1-schedule-cost.html', '의사가 정해요', '처방 안내');
   has('maternity-leave-pay.html', '2,200,000원', '출산휴가 급여 상한'); has('maternity-leave-pay.html', '1,684,210원', '배우자 출산휴가 상한');
   has('parental-leave-pay.html', '2,500,000원', '육아휴직 1~3개월 상한'); has('parental-leave-pay.html', '1,600,000원', '7개월~ 상한');
   has('card-fee.html', '0.4%', '영세 신용'); ok(!strip(pageText['speeding-fine.html']).includes('120점'), 'speeding-fine: 미확인 스쿨존 벌점(120점) 표시'); has('card-fee.html', '1.45%', '30억 이하 신용');
@@ -487,7 +495,7 @@ round(10, '사이트맵·공개 목록 일치, 비공개 계산기 노출 없음
   UNPUBLISHED.forEach(s => { ok(!HTML.includes(s + '.html'), `비공개인데 페이지 있음: ${s}`); Object.keys(pageText).forEach(f => ok(!pageText[f].includes(`href="${s}.html"`), `${f} 가 비공개 ${s} 로 링크`)); });
   const idx = strip(pageText['index.html']); ok(idx.includes(`계산기 ${PUBLISH.length}개`), `메인 계산기 개수가 ${PUBLISH.length}개가 아님`);
   ok(new RegExp('Sitemap: ' + SITE_RE + '/sitemap\\.xml').test(fs.readFileSync(path.join(ROOT, 'robots.txt'), 'utf8')), 'robots.txt 사이트맵 줄');
-  ['life', 'wedding', 'pet'].forEach(c => ok(!HTML.includes({ life: 'life-calculators.html', wedding: 'wedding-calculators.html', pet: 'pet-calculators.html' }[c]), `빈 분야 페이지 남음: ${c}`));
+  ['wedding', 'pet'].forEach(c => ok(!HTML.includes(c + '-calculators.html'), `빈 분야 페이지 남음: ${c}`)); ok(HTML.includes('life-calculators.html'), '건강·생활 분야 페이지 없음');
 });
 
 /* ---------- 브라우저 (11~14단계) ---------- */
@@ -627,6 +635,7 @@ const tailRounds = () => {
       [y6.employmentWorker, .009, '고용보험 근로자 0.9%'], [y7.employmentMinMonthlyPay, 800000, '2027 고용보험 월 보수 80만'],
       [X.unemployment.byYear[2026].dailyMax, 68100, '2026 실업급여 상한'], [X.unemployment.replaceRate, .6, '평균임금 60%'],
       [X.parentalLeave.months1to3.max, 2500000, '육아휴직 1~3개월 상한'], [X.parentalLeave.months4to6.max, 2000000, '4~6개월 상한'], [X.parentalLeave.months7plus.max, 1600000, '7개월~ 상한'], [X.parentalLeave.min, 700000, '하한'],
+      [X.glp1.penWeeks, 4, '펜 1개 4회(4주) 투여용'], [X.glp1.wegovy.steps[0], 0.25, '위고비 1단계'], [X.glp1.wegovy.steps[1], 0.5, '2단계'], [X.glp1.wegovy.steps[2], 1, '3단계'], [X.glp1.wegovy.steps[3], 1.7, '4단계'], [X.glp1.wegovy.steps[4], 2.4, '유지 2.4mg'], [X.glp1.wegovy.steps.length, 5, '위고비 5단계'], [X.glp1.wegovy.weeksPerStep, 4, '위고비 4주마다'], [X.glp1.wegovy.missedDays, 5, '위고비 잊으면 5일'], [X.glp1.mounjaro.start, 2.5, '마운자로 시작 2.5mg'], [X.glp1.mounjaro.maint, 5, '마운자로 유지 5mg'], [X.glp1.mounjaro.step, 2.5, '2.5mg씩 증량'], [X.glp1.mounjaro.max, 15, '최대 15mg'], [X.glp1.mounjaro.missedDays, 4, '마운자로 잊으면 4일'],
       [X.maternityLeave.cap30, 2200000, '출산휴가 급여 30일 상한 220만'], [X.maternityLeave.kinds.one.days, 90, '출산휴가 90일'], [X.maternityLeave.kinds.one.first, 60, '처음 60일 유급'], [X.maternityLeave.kinds.multi.days, 120, '다태아 120일'], [X.maternityLeave.kinds.multi.first, 75, '다태아 75일 유급'], [X.maternityLeave.kinds.preemie.days, 100, '미숙아 100일'], [X.maternityLeave.spouseDays, 20, '배우자 출산휴가 20일'], [X.maternityLeave.spouseCap, 1684210, '배우자 출산휴가 급여 상한'], [X.maternityLeave.uninsured, 1500000, '미적용자 출산급여 150만'], [X.maternityLeave.insuredDays, 180, '피보험단위기간 180일'],
       [X.childSupport.parentBenefit0, 1000000, '부모급여 0세'], [X.childSupport.parentBenefit1, 500000, '부모급여 1세'], [X.childSupport.firstMeeting1, 2000000, '첫만남 첫째'], [X.childSupport.firstMeeting2, 3000000, '첫만남 둘째 이상'],
       [X.childSupport.childAllowanceByRegion.metro, 100000, '아동수당 수도권'], [X.childSupport.childAllowanceByRegion.nonmetro, 105000, '아동수당 비수도권'], [X.childSupport.childAllowanceByRegion.decline, 110000, '인구감소 우대'], [X.childSupport.childAllowanceByRegion.special, 120000, '인구감소 특별'],

@@ -8,6 +8,65 @@
   var DRINKS = { soju: ['소주 1병 (360ml)', 360, 16, 0], beer: ['맥주 1캔 (500ml)', 500, 4.5, 60], mak: ['막걸리 1병 (750ml)', 750, 6, 150], wine: ['와인 1잔 (150ml)', 150, 12, 15], whisky: ['양주 1잔 (30ml)', 30, 40, 0] };
   var CAF = { ame: ['아메리카노 (톨 355ml)', 150], shot: ['에스프레소 1샷', 75], mix: ['믹스커피 1봉', 60], energy: ['에너지음료 1캔', 80], cola: ['콜라 1캔 (355ml)', 30], tea: ['녹차 1잔', 20] };
   var list = [
+  {
+    slug: 'glp1-schedule-cost', cat: 'life', name: '위고비·마운자로 증량 일정·비용 계산기', consult: '처방한 의사 또는 약사',
+    short: '첫 주사 날짜로 4주마다 바뀌는 용량 날짜, 필요한 펜 개수와 총비용 계산',
+    desc: '위고비·마운자로 증량 일정 계산기. 식약처 허가사항의 4주 단위 증량 순서(위고비 0.25→2.4mg, 마운자로 2.5→최대 15mg)로 용량이 바뀌는 날짜, 유지 용량 도달일, 필요한 펜 개수와 내가 넣은 가격으로 총비용을 계산합니다.',
+    lead: '첫 주사 날짜를 넣으면 <strong>용량이 바뀌는 날짜</strong>와 <strong>펜 개수·총비용</strong>을 보여드려요. 실제 용량은 꼭 처방을 따르세요.',
+    inputs: [
+      { id: 'drug', type: 'seg', label: '약 이름', value: 'wegovy', options: [['wegovy', '위고비'], ['mounjaro', '마운자로']] },
+      { id: 'start', type: 'date', label: '첫 주사 날짜', value: 'today' },
+      { id: 'target', type: 'select', label: '의사가 정한 유지 용량 (마운자로)', value: '5', when: 'drug=mounjaro', options: [['5', '5mg (기본 유지 용량)'], ['7.5', '7.5mg'], ['10', '10mg'], ['12.5', '12.5mg'], ['15', '15mg (최대)']] },
+      { id: 'weeks', type: 'number', label: '총 맞을 기간', unit: '주', value: 52, min: 1, max: 156 },
+      { id: 'p1', type: 'money', label: '증량 기간 펜 1개(4주분) 가격', value: '', half: true },
+      { id: 'p2', type: 'money', label: '유지 용량 펜 1개(4주분) 가격', value: '', half: true, hint: '비급여라 병원·약국마다 가격이 달라요. 가격을 넣으면 비용도 계산해요.' }],
+    run: function (v, H) {
+      var G = H.ext.glp1, s = H.d(v.start);
+      if (!s || !H.pos(v.weeks)) return null;
+      var doses = [], wps, name;
+      if (v.drug === 'mounjaro') {
+        var M = G.mounjaro, t = H.clamp(Number(v.target) || M.maint, M.maint, M.max); wps = M.weeksPerStep; name = '마운자로';
+        for (var d = M.start; d <= t + 1e-9; d = H.round(d + M.step, 2)) doses.push(d);
+      } else { doses = G.wegovy.steps.slice(); wps = G.wegovy.weeksPerStep; name = '위고비'; }
+      var W = H.clamp(Math.round(v.weeks), 1, 156), pens = Math.ceil(W / G.penWeeks), tit = Math.min((doses.length - 1) * wps / G.penWeeks, pens), last = doses[doses.length - 1];
+      var reach = H.addDays(s, (doses.length - 1) * wps * 7);
+      var rows = doses.map(function (d, i) {
+        var a = H.addDays(s, i * wps * 7), isLast = i === doses.length - 1;
+        return [(i * wps + 1) + (isLast ? '주~' : '~' + ((i + 1) * wps) + '주'), d + 'mg' + (isLast ? ' (유지)' : ''), H.kdate(a) + (isLast ? '부터' : ' ~ ' + H.kdate(H.addDays(a, wps * 7 - 1)))];
+      });
+      var p1 = H.pos(v.p1) ? v.p1 : (H.pos(v.p2) ? v.p2 : 0), p2 = H.pos(v.p2) ? v.p2 : p1, cost = tit * p1 + (pens - tit) * p2;
+      var groups = [{ title: '필요한 펜 (펜 1개 = 4주분)', big: pens + '개', lines: [['증량 기간', tit + '개'], ['유지 용량', (pens - tit) + '개']] }];
+      if (cost > 0) groups.push({ title: W + '주 총비용', big: H.won(cost), lines: [['4주 평균', H.won(cost / (W / G.penWeeks))]] });
+      var now = H.days(s, H.today()), today = '';
+      if (now >= 0 && now < W * 7) { var wk = Math.floor(now / 7) + 1; today = '<br>오늘은 <b>' + wk + '주차</b>, 일정대로라면 ' + doses[Math.min(Math.floor((wk - 1) / wps), doses.length - 1)] + 'mg 주간이에요.'; }
+      return {
+        tone: 'ok', title: name + ' 유지 용량 ' + last + 'mg 시작일', big: H.kdate(reach),
+        text: '허가사항의 가장 빠른 증량 일정 기준이에요. 부작용이 있으면 증량을 미루거나 줄일 수 있어요.' + today,
+        html: '<div class="table-scroll"><table><thead><tr><th>기간</th><th>용량</th><th>날짜</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>'; }).join('') + '</tbody></table></div>',
+        groups: groups,
+        notes: ['용량을 언제 올릴지, 유지 용량을 얼마로 할지는 몸 상태와 부작용을 보고 의사가 정해요. 이 표는 일정과 비용을 미리 계산해 보는 용도예요.'],
+        values: { reach: H.iso(reach), steps: doses.length, pens: pens, tit: tit, cost: cost }
+      };
+    },
+    tests: [{ in: { drug: 'wegovy', start: '2027-01-04', weeks: 52, p1: 300000, p2: 400000 }, out: { reach: '2027-04-26', steps: 5, pens: 13, tit: 4, cost: 4800000 } },
+      { in: { drug: 'mounjaro', start: '2027-01-04', target: '10', weeks: 52 }, out: { reach: '2027-03-29', steps: 4, tit: 3 } },
+      { in: { drug: 'mounjaro', start: '2027-01-04', target: '15', weeks: 12 }, out: { steps: 6, pens: 3, tit: 3 } },
+      { in: { drug: 'mounjaro', start: '2027-01-04', weeks: 10, p1: 200000 }, out: { steps: 2, pens: 3, tit: 1, cost: 600000 } }],
+    article: function (H) {
+      var G = H.ext.glp1, M = G.mounjaro, mj = []; for (var d = M.start; d <= M.max + 1e-9; d = H.round(d + M.step, 2)) mj.push(d);
+      return '<h2>용량은 몸무게로 정하지 않아요</h2><p>식약처 허가사항을 보면 두 약 모두 <strong>몸무게와 상관없이 같은 작은 용량으로 시작</strong>해서, 위장관 부작용을 줄이려고 4주 단위로 단계적으로 올려요. 어디까지 올릴지는 효과와 부작용을 보고 의사가 정해요.</p>' +
+        '<h2>위고비 증량 순서</h2>' + tbl(['주차', '주 1회 용량'], G.wegovy.steps.map(function (x, i) { return [i < G.wegovy.steps.length - 1 ? (i * 4 + 1) + '~' + (i * 4 + 4) + '주차' : '유지', x + 'mg']; })) +
+        '<p>16주 동안 단계적으로 올려 유지 용량 2.4mg에 도달하고, 2.4mg을 넘겨 맞는 것은 권장되지 않아요. 위장관 증상이 심하면 증량을 미루거나 이전 용량으로 낮출 수 있어요.</p>' +
+        '<h2>마운자로 증량 순서</h2><p>2.5mg으로 4주 시작한 뒤 5mg으로 올려 유지해요. 더 필요하면 지금 용량을 최소 4주 맞은 뒤 2.5mg씩 올리고, 최대는 15mg이에요(' + mj.join(' → ') + 'mg). 2.5mg은 시작용이라 유지 용량이 아니에요.</p>' +
+        '<h2>펜 1개는 4주분</h2><p>두 약 모두 펜 1개에 주 1회씩 4번 맞을 양이 들어 있어요. 그래서 52주(1년)를 맞으면 펜이 13개 필요해요. 가격은 비급여라 병원·약국마다 달라서, 이 계산기는 직접 넣은 가격으로 계산해요.</p>' +
+        '<h2>주사를 잊었을 때 (허가사항)</h2><p>위고비는 잊은 날로부터 ' + G.wegovy.missedDays + '일 이내면 생각난 때 바로 맞고, 넘었으면 건너뛰고 원래 날에 맞아요. 마운자로는 ' + M.missedDays + '일(96시간) 이내면 바로 맞고, 넘었으면 건너뛰어요. 주사 요일은 바꿀 수 있지만 두 주사 사이가 최소 3일(72시간)은 되어야 해요. 여러 번 빠졌다면 의사·약사와 상의하세요.</p>';
+    },
+    faqs: [
+      { q: '제 몸무게면 몇 mg 맞아야 하나요?', a: '<p>허가사항에 몸무게별 용량은 없어요. 모두 시작 용량부터 단계적으로 올리고, 유지 용량은 효과와 부작용을 보고 의사가 정해요.</p>' },
+      { q: '마운자로는 누가 처방받을 수 있나요?', a: '<p>체중 관리 목적이면 허가사항상 처음 체질량지수(BMI)가 30 이상인 성인, 또는 고혈압·이상지질혈증 같은 체중 관련 질환이 있으면서 BMI 27 이상인 성인이에요. 처방 여부는 의사가 판단해요.</p>' },
+      { q: '왜 가격이 안 나와 있나요?', a: '<p>비급여 약이라 병원과 약국마다 가격이 달라요. 확인하지 못한 가격을 보여 드리면 틀릴 수 있어서, 처방받은 곳의 가격을 직접 넣도록 했어요.</p>' }
+    ]
+  },
   /* ---------------------------------------------------------------- */
   {
     slug: 'quit-smoking', cat: 'life', name: '금연 절약 계산기',

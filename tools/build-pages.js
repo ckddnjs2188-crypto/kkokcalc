@@ -51,7 +51,7 @@ const CATS = [
   { id: 'biz', hub: 'business-calculators', name: '자영업', icon: '🏪', desc: '간이과세자 부가세, 직원 인건비, 카드수수료, 노란우산공제 절세', consult: '<a href="tel:126">국세상담센터 ☎ 126</a> 또는 <a href="tel:15330100">소상공인시장진흥공단 ☎ 1533-0100</a>' },
   { id: 'home', hub: 'housing-calculators', name: '집·이사', icon: '🏠', desc: '복비(중개보수), 청약 가점, 전세 vs 월세, 전세대출 이자, 생애최초 취득세, 깡통전세 위험도', consult: '공인중개사·법무사 또는 <a href="tel:15669009">주택도시기금 ☎ 1566-9009</a>' },
   { id: 'car', hub: 'car-calculators', name: '차·교통', icon: '🚗', desc: '자동차세 연납 할인, 과속 과태료·범칙금', consult: '관할 시·군·구청(자동차세) 또는 경찰청 민원콜센터 ☎ 182' },
-  { id: 'life', hub: 'life-calculators', name: '건강·생활', icon: '🏃', desc: '금연 절약, 술 칼로리, 러닝 페이스, 수면 사이클, 카페인, 구독료', consult: '건강 관련 판단은 의사·약사와 상담하세요' },
+  { id: 'life', hub: 'life-calculators', name: '건강·생활', icon: '🏃', desc: '위고비·마운자로 증량 일정과 비용', consult: '건강 관련 판단은 의사·약사와 상담하세요' },
   { id: 'wedding', hub: 'wedding-calculators', name: '결혼·경조사', icon: '💍', desc: '축의금·조의금, 결혼 비용, 신혼부부 대출, 기념일', consult: '대출은 <a href="tel:15669009">주택도시기금 ☎ 1566-9009</a> 또는 취급 은행' },
   { id: 'pet', hub: 'pet-calculators', name: '반려동물', icon: '🐶', desc: '강아지 나이 환산, 고양이 사료량, 양육비, 펫보험, 중성화 시기', consult: '건강 관련 판단은 동물병원 수의사와 상담하세요' }
 ];
@@ -79,7 +79,9 @@ const PUBLISH = new Set([
   // 집
   'first-home-acq-tax', 'jeonse-ratio-risk', 'brokerage-fee', 'subscription-score', 'jeonse-vs-wolse', 'jeonse-loan-interest', 'real-housing-cost',
   // 학생
-  'school-grade'
+  'school-grade',
+  // 건강·생활
+  'glp1-schedule-cost'
 ]);
 const SPECS = [];
 fs.readdirSync(path.join(OUT, 'js/calcs')).filter(f => f.endsWith('.js')).sort().forEach(f => {
@@ -181,6 +183,7 @@ const SEARCH_ALIAS = {
   'discharge-money': '병사 전역 모이는돈',
   'severance-check': '퇴직금',
   'parental-leave-pay': '육휴 육아휴직급여 월급 매달',
+  'glp1-schedule-cost': '위고비 마운자로 비만주사 다이어트주사 용량 증량 펜 가격 비용 터제파타이드 세마글루티드',
   'maternity-leave-pay': '출산휴가 출산전후휴가 산휴 출산급여 배우자 아빠 출산',
   'car-tax-prepay': '자동차세 연납 세금',
   'speeding-fine': '딱지 과태료 범칙금 속도위반',

@@ -87,6 +87,12 @@
         min: 700000,
         sixPlusSixMax: [2500000, 2500000, 3000000, 3500000, 4000000, 4500000] // 6+6 부모육아휴직제 1~6개월 상한
       },
+      // 비만 치료 주사 용법 (식약처 의약품안전나라 허가사항, 2026-12-11 확인). 펜 1개 = 4회(주 1회 × 4주) 투여용
+      glp1: {
+        penWeeks: 4,
+        wegovy: { steps: [0.25, 0.5, 1, 1.7, 2.4], weeksPerStep: 4, missedDays: 5 }, // 4주마다 증량, 유지 2.4mg, 잊으면 5일 이내 투여
+        mounjaro: { start: 2.5, step: 2.5, maint: 5, max: 15, weeksPerStep: 4, missedDays: 4 } // 2.5mg 4주 → 5mg 유지, 필요하면 최소 4주 뒤 2.5mg씩, 최대 15mg
+      },
       // 출산전후휴가 급여 (출산전후휴가 급여등 상한액 고시, 찾기 쉬운 생활법령 2026-11-15 기준 확인)
       maternityLeave: {
         cap30: 2200000, // 고용보험이 주는 급여 30일당 상한 (90일 660만, 100일 7,333,330, 120일 880만)
@@ -159,6 +165,8 @@
 
     /* 확인한 출처 (사이트 하단 '기준 및 출처'에 표시됨) */
     sources: [
+      { label: '위고비프리필드펜 허가사항 용법·용량 (식약처 의약품안전나라)', url: 'https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202301384' },
+      { label: '마운자로퀵펜주 허가사항 용법·용량 (식약처 의약품안전나라)', url: 'https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=202502333' },
       { label: '출산전후휴가 급여 상한·하한, 배우자 출산휴가 급여 (찾기 쉬운 생활법령, 2026-11-15 기준)', url: 'https://www.easylaw.go.kr/CSP/csp1/lifeLawDetail/getLifeLawDetail.do?csmfldSeq=1379&itrfldNo=3&itritmNo=1&itrrlNo=3' },
       { label: '2026년 0~2세 부모보육료 기준단가 (인천광역시)', url: 'https://www.incheon.go.kr/earlychild/EC030301' },
       { label: '2027년 최저임금 시간급 10,700원 고시 (고용노동부)', url: 'https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19744' },
