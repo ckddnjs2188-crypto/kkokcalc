@@ -101,5 +101,38 @@
     U.moneyInputs();
   });
 
+  /** 메인 화면 계산기 검색: 이름·설명·분야·다른 이름에서 찾기 (띄어쓰기·대소문자 무시) */
+  U.norm = function (s) { return String(s).toLowerCase().replace(/[\s·.,\-~()\/]+/g, ''); };
+  U.matchCalc = function (keywords, query) {
+    var hay = U.norm(keywords), whole = U.norm(query);
+    if (!whole) return true;
+    if (hay.indexOf(whole) >= 0) return true;
+    var terms = String(query).split(/\s+/).map(U.norm).filter(Boolean);
+    return terms.length > 1 && terms.every(function (t) { return hay.indexOf(t) >= 0; });
+  };
+  document.addEventListener('DOMContentLoaded', function () {
+    var q = document.getElementById('q');
+    if (!q) return;
+    var status = document.getElementById('q-status');
+    var items = [].slice.call(document.querySelectorAll('.cat-section li[data-k]'));
+    var sections = [].slice.call(document.querySelectorAll('.cat-section'));
+    var hideWhenSearching = [].slice.call(document.querySelectorAll('#list, #site-guide, main > .ad-slot, .wage-line'));
+    var run = function () {
+      var query = q.value.trim(), on = query.length > 0, n = 0;
+      items.forEach(function (li) { var hit = U.matchCalc(li.getAttribute('data-k'), query); li.hidden = !hit; if (hit) n++; });
+      sections.forEach(function (s) { s.hidden = on && !s.querySelector('li[data-k]:not([hidden])'); });
+      hideWhenSearching.forEach(function (el) { el.hidden = on; });
+      status.hidden = !on;
+      status.textContent = !on ? '' : n ? '“' + query + '” 계산기 ' + n + '개' : '“' + query + '”에 맞는 계산기가 없어요. 짧게 바꿔서 찾아보세요 (예: 주휴, 세금, 월급).';
+    };
+    q.addEventListener('input', run);
+    q.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { var first = document.querySelector('.cat-section li[data-k]:not([hidden]) a'); if (first && q.value.trim()) { e.preventDefault(); first.click(); } }
+      if (e.key === 'Escape') { q.value = ''; run(); }
+    });
+    if (location.hash === '#q') q.focus();
+    if (q.value) run();
+  });
+
   root.UI = U;
 })(this);

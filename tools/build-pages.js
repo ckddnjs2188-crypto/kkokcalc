@@ -131,7 +131,7 @@ ${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j)}</scri
 <body>
 <header class="site-header"><div class="wrap">
   <a class="logo" href="index.html">${esc(SITE_NAME).replace(/^꼭/, '<span class="logo-accent">꼭</span>')}</a>
-  <a class="header-link" href="index.html#list">전체 계산기</a>
+  <a class="header-link" href="index.html#q">계산기 찾기</a>
 </div></header>
 `;
 }
@@ -172,7 +172,26 @@ function crumbLd(name, slug, cat) {
 function appLd(name, desc, slug) {
   return { '@context': 'https://schema.org', '@type': 'WebApplication', name, description: desc, url: url(slug), applicationCategory: 'UtilitiesApplication', operatingSystem: 'All', inLanguage: 'ko', offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' } };
 }
-const card = c => `<li><a href="${c.slug}.html"><span class="t">${c.name}</span><span class="d">${c.short}</span></a></li>`;
+/* 계산기 검색용 다른 이름 (사람들이 흔히 쓰는 말). 메인 화면 검색창이 이름·설명·분야와 함께 찾습니다. */
+const SEARCH_ALIAS = {
+  'brokerage-fee': '복비 중개수수료 부동산수수료',
+  'unemployment-benefit': '구직급여 실업수당 퇴사',
+  'soldier-pay-total': '병사 월급 병사월급 군인월급 병장월급 군월급 봉급',
+  'soldier-savings': '병사 적금 군적금 장병적금',
+  'discharge-money': '병사 전역 모이는돈',
+  'severance-check': '퇴직금',
+  'parental-leave-pay': '육휴 육아휴직급여',
+  'car-tax-prepay': '자동차세 연납 세금',
+  'speeding-fine': '딱지 과태료 범칙금 속도위반',
+  'simple-vat': '부가세 부가가치세 세금',
+  'freelancer-tax-refund': '3.3 환급 종소세 종합소득세 프리랜서 세금',
+  'lecture-fee-tax': '강사료 기타소득 사업소득 세금',
+  'first-home-acq-tax': '취득세 집 살때 세금',
+  'tax-vs-insurance': '3.3 4대보험 세금 실수령',
+  'subscription-score': '청약 가점',
+  'school-grade': '내신 등급'
+};
+const card = c => `<li data-k="${esc([c.name, c.short, catOf(c.cat).name, c.tag || '', SEARCH_ALIAS[c.slug] || ''].join(' '))}"><a href="${c.slug}.html"><span class="t">${c.name}</span><span class="d">${c.short}</span></a></li>`;
 function related(slug, cat = 'work') {
   const k = catOf(cat), same = ALL.filter(c => c.cat === cat && c.slug !== slug);
   const others = CATS.filter(c => c.id !== cat).map(c => `<a class="chip" href="${c.hub}.html">${c.name}</a>`).join('');
@@ -643,6 +662,11 @@ calcPage({
     <h1>내 상황에 꼭 맞는<br>생활 계산기 ${total}개</h1>
     <p class="lead">"주 14시간 알바 두 곳이면 주휴수당은?", "이병 때 적금 넣으면 전역할 때 얼마?"처럼 <strong>딱 내 상황</strong>에 맞춘 계산기만 모았어요. 입력하면 결과가 바로 나와요.</p>
   </section>
+  <div class="calc-search" role="search">
+    <label for="q" class="sr-only">계산기 찾기</label>
+    <input id="q" type="search" placeholder="계산기 찾기 (예: 주휴수당, 복비, 병사 월급)" autocomplete="off" enterkeyhint="search">
+    <p id="q-status" class="q-status" aria-live="polite" hidden></p>
+  </div>
   <nav class="cat-grid" id="list" aria-label="분야">
 ${CATS.map(c => `    <a href="#${c.id}"><span class="t">${c.name}</span><span class="n">${ALL.filter(x => x.cat === c.id).length}개</span></a>`).join('\n')}
   </nav>
@@ -650,7 +674,7 @@ ${CATS.map((c, i) => `  <section id="${c.id}" class="cat-section"><div class="se
   <p class="wage-line">최저시급 <strong>${Y1}년 ${comma(W1)}원</strong>(월 ${won(R.years[Y1].minimumWageMonthly)}) · <strong>${Y2}년 ${comma(W2)}원</strong>(월 ${won(R.years[Y2].minimumWageMonthly)})</p>` : ''}<ul class="calc-list">
 ${ALL.filter(x => x.cat === c.id).map(card).join('\n')}
   </ul></section>${i === 1 ? '\n  ' + ad(1) : ''}`).join('\n')}
-  <article class="guide">
+  <article class="guide" id="site-guide">
     <h2>이 사이트의 계산 기준</h2>
     <p>최저임금·보험료율·지원금처럼 해마다 바뀌는 숫자는 고용노동부, 보건복지부, 국세청, 금융위원회 등 공식 발표를 확인해 반영하고, 법이 정한 계산식은 법령 원문을 기준으로 합니다. 확정 전인 숫자는 계산기 화면에 따로 표시해요. 마지막 확인일과 출처는 페이지 맨 아래에 있습니다.</p>
     ${faqHtml(faqs)}

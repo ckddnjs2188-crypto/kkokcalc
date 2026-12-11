@@ -38,13 +38,18 @@
 <body>
 <header class="site-header"><div class="wrap">
   <a class="logo" href="index.html"><span class="logo-accent">꼭</span>맞는 계산기</a>
-  <a class="header-link" href="index.html#list">전체 계산기</a>
+  <a class="header-link" href="index.html#q">계산기 찾기</a>
 </div></header>
 <main class="wrap">
   <section class="hero">
     <h1>내 상황에 꼭 맞는<br>생활 계산기 40개</h1>
     <p class="lead">"주 14시간 알바 두 곳이면 주휴수당은?", "이병 때 적금 넣으면 전역할 때 얼마?"처럼 <strong>딱 내 상황</strong>에 맞춘 계산기만 모았어요. 입력하면 결과가 바로 나와요.</p>
   </section>
+  <div class="calc-search" role="search">
+    <label for="q" class="sr-only">계산기 찾기</label>
+    <input id="q" type="search" placeholder="계산기 찾기 (예: 주휴수당, 복비, 병사 월급)" autocomplete="off" enterkeyhint="search">
+    <p id="q-status" class="q-status" aria-live="polite" hidden></p>
+  </div>
   <nav class="cat-grid" id="list" aria-label="분야">
     <a href="#work"><span class="t">알바·근로</span><span class="n">15개</span></a>
     <a href="#side"><span class="t">부업·프리랜서</span><span class="n">3개</span></a>
@@ -57,63 +62,63 @@
   </nav>
   <section id="work" class="cat-section"><div class="section-head"><h2>알바·근로</h2><a class="more" href="alba-calculators.html">전체 보기</a></div>
   <p class="wage-line">최저시급 <strong>2026년 10,320원</strong>(월 2,156,880원) · <strong>2027년 10,700원</strong>(월 2,236,300원)</p><ul class="calc-list">
-<li><a href="juhyu-split.html"><span class="t">쪼개기 알바 주휴수당 판별기</span><span class="d">주 15시간 근처, 여러 곳에서 일할 때 주휴수당 대상인지 4주 평균으로 확인</span></a></li>
-<li><a href="juhyu.html"><span class="t">주휴수당 계산기</span><span class="d">시급과 근무시간만 넣으면 주휴수당과 한 달 환산액</span></a></li>
-<li><a href="night-pay.html"><span class="t">편의점 야간알바 수당 계산기</span><span class="d">밤 10시~아침 6시 야간수당, 5인 미만 사업장 구분</span></a></li>
-<li><a href="severance-check.html"><span class="t">알바 퇴직금 판별기</span><span class="d">1년·주 15시간 기준으로 퇴직금 대상인지, 대략 얼마인지</span></a></li>
-<li><a href="tax-vs-insurance.html"><span class="t">3.3% vs 4대보험 실수령액 비교</span><span class="d">같은 월급, 3.3% 떼일 때와 4대보험 가입 시 손에 쥐는 돈 비교</span></a></li>
-<li><a href="monthly-to-hourly.html"><span class="t">월급→시급 환산 · 최저임금 위반 체크</span><span class="d">내 월급을 시급으로 바꿔 최저임금보다 적은지 확인</span></a></li>
-<li><a href="annual-leave.html"><span class="t">1년 미만 알바 연차 계산기</span><span class="d">입사 1년이 안 됐을 때 생기는 연차 개수와 발생일</span></a></li>
-<li><a href="daily-worker-tax.html"><span class="t">건설 일용직 일당 세금 계산기</span><span class="d">일당에서 떼는 소득세(15만원 공제·2.7%)와 고용보험, 실수령액 계산</span></a></li>
-<li><a href="small-business-pay.html"><span class="t">5인 미만 사업장 수당 계산기</span><span class="d">5인 미만이라 못 받는 연장·야간·휴일 가산수당이 한 달에 얼마인지 비교</span></a></li>
-<li><a href="unemployment-benefit.html"><span class="t">실업급여 남은 일수·총액 계산기</span><span class="d">나이·가입기간·월급으로 실업급여 하루 금액, 받는 기간, 총액과 남은 금액 계산</span></a></li>
-<li><a href="parental-leave-pay.html"><span class="t">육아휴직 급여 계산기</span><span class="d">월 통상임금과 휴직 개월 수로 매달 받는 육아휴직 급여와 총액 계산 (6+6 포함)</span></a></li>
-<li><a href="extra-shift-juhyu.html"><span class="t">대타·추가근무 주휴수당 변화 계산기</span><span class="d">이번 주 대타를 뛰면 주휴수당이 생기는지, 계약시간을 늘리면 얼마가 달라지는지 계산</span></a></li>
-<li><a href="alba-unemployment-check.html"><span class="t">알바 실업급여 받을 수 있을까 판별기</span><span class="d">알바 근무기간·주 근무일·퇴사 이유로 실업급여 조건(180일)을 채웠는지 확인</span></a></li>
-<li><a href="holiday-pay.html"><span class="t">주말·공휴일 알바 휴일수당 계산기</span><span class="d">주휴일·공휴일에 일하면 받는 휴일근로수당(1.5배·2배)을 5인 이상/미만으로 계산</span></a></li>
-<li><a href="probation-pay.html"><span class="t">수습기간 90% 감액 가능 여부 판별기</span><span class="d">수습이라 최저임금 90%만 준다는데 합법인지 계약기간·업무로 판별</span></a></li>
+<li data-k="쪼개기 알바 주휴수당 판별기 주 15시간 근처, 여러 곳에서 일할 때 주휴수당 대상인지 4주 평균으로 확인 알바·근로 판별 "><a href="juhyu-split.html"><span class="t">쪼개기 알바 주휴수당 판별기</span><span class="d">주 15시간 근처, 여러 곳에서 일할 때 주휴수당 대상인지 4주 평균으로 확인</span></a></li>
+<li data-k="주휴수당 계산기 시급과 근무시간만 넣으면 주휴수당과 한 달 환산액 알바·근로 계산 "><a href="juhyu.html"><span class="t">주휴수당 계산기</span><span class="d">시급과 근무시간만 넣으면 주휴수당과 한 달 환산액</span></a></li>
+<li data-k="편의점 야간알바 수당 계산기 밤 10시~아침 6시 야간수당, 5인 미만 사업장 구분 알바·근로 계산 "><a href="night-pay.html"><span class="t">편의점 야간알바 수당 계산기</span><span class="d">밤 10시~아침 6시 야간수당, 5인 미만 사업장 구분</span></a></li>
+<li data-k="알바 퇴직금 판별기 1년·주 15시간 기준으로 퇴직금 대상인지, 대략 얼마인지 알바·근로 판별 퇴직금"><a href="severance-check.html"><span class="t">알바 퇴직금 판별기</span><span class="d">1년·주 15시간 기준으로 퇴직금 대상인지, 대략 얼마인지</span></a></li>
+<li data-k="3.3% vs 4대보험 실수령액 비교 같은 월급, 3.3% 떼일 때와 4대보험 가입 시 손에 쥐는 돈 비교 알바·근로 비교 3.3 4대보험 세금 실수령"><a href="tax-vs-insurance.html"><span class="t">3.3% vs 4대보험 실수령액 비교</span><span class="d">같은 월급, 3.3% 떼일 때와 4대보험 가입 시 손에 쥐는 돈 비교</span></a></li>
+<li data-k="월급→시급 환산 · 최저임금 위반 체크 내 월급을 시급으로 바꿔 최저임금보다 적은지 확인 알바·근로 체크 "><a href="monthly-to-hourly.html"><span class="t">월급→시급 환산 · 최저임금 위반 체크</span><span class="d">내 월급을 시급으로 바꿔 최저임금보다 적은지 확인</span></a></li>
+<li data-k="1년 미만 알바 연차 계산기 입사 1년이 안 됐을 때 생기는 연차 개수와 발생일 알바·근로 계산 "><a href="annual-leave.html"><span class="t">1년 미만 알바 연차 계산기</span><span class="d">입사 1년이 안 됐을 때 생기는 연차 개수와 발생일</span></a></li>
+<li data-k="건설 일용직 일당 세금 계산기 일당에서 떼는 소득세(15만원 공제·2.7%)와 고용보험, 실수령액 계산 알바·근로  "><a href="daily-worker-tax.html"><span class="t">건설 일용직 일당 세금 계산기</span><span class="d">일당에서 떼는 소득세(15만원 공제·2.7%)와 고용보험, 실수령액 계산</span></a></li>
+<li data-k="5인 미만 사업장 수당 계산기 5인 미만이라 못 받는 연장·야간·휴일 가산수당이 한 달에 얼마인지 비교 알바·근로  "><a href="small-business-pay.html"><span class="t">5인 미만 사업장 수당 계산기</span><span class="d">5인 미만이라 못 받는 연장·야간·휴일 가산수당이 한 달에 얼마인지 비교</span></a></li>
+<li data-k="실업급여 남은 일수·총액 계산기 나이·가입기간·월급으로 실업급여 하루 금액, 받는 기간, 총액과 남은 금액 계산 알바·근로  구직급여 실업수당 퇴사"><a href="unemployment-benefit.html"><span class="t">실업급여 남은 일수·총액 계산기</span><span class="d">나이·가입기간·월급으로 실업급여 하루 금액, 받는 기간, 총액과 남은 금액 계산</span></a></li>
+<li data-k="육아휴직 급여 계산기 월 통상임금과 휴직 개월 수로 매달 받는 육아휴직 급여와 총액 계산 (6+6 포함) 알바·근로  육휴 육아휴직급여"><a href="parental-leave-pay.html"><span class="t">육아휴직 급여 계산기</span><span class="d">월 통상임금과 휴직 개월 수로 매달 받는 육아휴직 급여와 총액 계산 (6+6 포함)</span></a></li>
+<li data-k="대타·추가근무 주휴수당 변화 계산기 이번 주 대타를 뛰면 주휴수당이 생기는지, 계약시간을 늘리면 얼마가 달라지는지 계산 알바·근로  "><a href="extra-shift-juhyu.html"><span class="t">대타·추가근무 주휴수당 변화 계산기</span><span class="d">이번 주 대타를 뛰면 주휴수당이 생기는지, 계약시간을 늘리면 얼마가 달라지는지 계산</span></a></li>
+<li data-k="알바 실업급여 받을 수 있을까 판별기 알바 근무기간·주 근무일·퇴사 이유로 실업급여 조건(180일)을 채웠는지 확인 알바·근로  "><a href="alba-unemployment-check.html"><span class="t">알바 실업급여 받을 수 있을까 판별기</span><span class="d">알바 근무기간·주 근무일·퇴사 이유로 실업급여 조건(180일)을 채웠는지 확인</span></a></li>
+<li data-k="주말·공휴일 알바 휴일수당 계산기 주휴일·공휴일에 일하면 받는 휴일근로수당(1.5배·2배)을 5인 이상/미만으로 계산 알바·근로  "><a href="holiday-pay.html"><span class="t">주말·공휴일 알바 휴일수당 계산기</span><span class="d">주휴일·공휴일에 일하면 받는 휴일근로수당(1.5배·2배)을 5인 이상/미만으로 계산</span></a></li>
+<li data-k="수습기간 90% 감액 가능 여부 판별기 수습이라 최저임금 90%만 준다는데 합법인지 계약기간·업무로 판별 알바·근로  "><a href="probation-pay.html"><span class="t">수습기간 90% 감액 가능 여부 판별기</span><span class="d">수습이라 최저임금 90%만 준다는데 합법인지 계약기간·업무로 판별</span></a></li>
   </ul></section>
   <section id="side" class="cat-section"><div class="section-head"><h2>부업·프리랜서</h2><a class="more" href="side-job-calculators.html">전체 보기</a></div><ul class="calc-list">
-<li><a href="freelancer-tax-refund.html"><span class="t">프리랜서·3.3% 종합소득세 환급 예상기</span><span class="d">1년간 3.3% 떼인 수입으로 5월 종합소득세 신고 때 돌려받을 금액 추정</span></a></li>
-<li><a href="njob-health-insurance.html"><span class="t">N잡러 건강보험료 추가 부과 계산기</span><span class="d">직장인이 부업 소득으로 연 2천만원을 넘기면 추가로 내는 소득월액 건강보험료 계산</span></a></li>
-<li><a href="lecture-fee-tax.html"><span class="t">강사료 기타소득 vs 사업소득 비교 계산기</span><span class="d">외부 강의료를 기타소득(8.8%)으로 받을 때와 사업소득(3.3%)으로 받을 때 비교</span></a></li>
+<li data-k="프리랜서·3.3% 종합소득세 환급 예상기 1년간 3.3% 떼인 수입으로 5월 종합소득세 신고 때 돌려받을 금액 추정 부업·프리랜서  3.3 환급 종소세 종합소득세 프리랜서 세금"><a href="freelancer-tax-refund.html"><span class="t">프리랜서·3.3% 종합소득세 환급 예상기</span><span class="d">1년간 3.3% 떼인 수입으로 5월 종합소득세 신고 때 돌려받을 금액 추정</span></a></li>
+<li data-k="N잡러 건강보험료 추가 부과 계산기 직장인이 부업 소득으로 연 2천만원을 넘기면 추가로 내는 소득월액 건강보험료 계산 부업·프리랜서  "><a href="njob-health-insurance.html"><span class="t">N잡러 건강보험료 추가 부과 계산기</span><span class="d">직장인이 부업 소득으로 연 2천만원을 넘기면 추가로 내는 소득월액 건강보험료 계산</span></a></li>
+<li data-k="강사료 기타소득 vs 사업소득 비교 계산기 외부 강의료를 기타소득(8.8%)으로 받을 때와 사업소득(3.3%)으로 받을 때 비교 부업·프리랜서  강사료 기타소득 사업소득 세금"><a href="lecture-fee-tax.html"><span class="t">강사료 기타소득 vs 사업소득 비교 계산기</span><span class="d">외부 강의료를 기타소득(8.8%)으로 받을 때와 사업소득(3.3%)으로 받을 때 비교</span></a></li>
   </ul></section>
   <div class="ad-slot"><!-- [애드센스 광고 자리 1] 승인 후 '광고 단위' 코드를 이 줄 아래에 붙여넣으세요 --></div>
   <section id="military" class="cat-section"><div class="section-head"><h2>군대</h2><a class="more" href="military-calculators.html">전체 보기</a></div><ul class="calc-list">
-<li><a href="social-service-date.html"><span class="t">사회복무요원 소집해제일 계산기</span><span class="d">복무 시작일로 사회복무요원 소집해제일과 남은 근무일 계산</span></a></li>
-<li><a href="soldier-savings.html"><span class="t">장병내일준비적금 만기금액 계산기</span><span class="d">월 납입액·복무 개월·금리로 장병적금 원금·이자·정부 매칭지원금 합계 계산</span></a></li>
-<li><a href="soldier-pay-total.html"><span class="t">군인 월급 복무기간 총액 계산기</span><span class="d">입대월과 군 구분으로 이병~병장 월급을 더해 복무기간 동안 받는 총 봉급 계산</span></a></li>
-<li><a href="discharge-money.html"><span class="t">전역할 때 모이는 돈 계산기</span><span class="d">봉급·장병적금·매칭지원금·생활비를 합쳐 전역할 때 모을 수 있는 목돈 계산</span></a></li>
+<li data-k="사회복무요원 소집해제일 계산기 복무 시작일로 사회복무요원 소집해제일과 남은 근무일 계산 군대  "><a href="social-service-date.html"><span class="t">사회복무요원 소집해제일 계산기</span><span class="d">복무 시작일로 사회복무요원 소집해제일과 남은 근무일 계산</span></a></li>
+<li data-k="장병내일준비적금 만기금액 계산기 월 납입액·복무 개월·금리로 장병적금 원금·이자·정부 매칭지원금 합계 계산 군대  병사 적금 군적금 장병적금"><a href="soldier-savings.html"><span class="t">장병내일준비적금 만기금액 계산기</span><span class="d">월 납입액·복무 개월·금리로 장병적금 원금·이자·정부 매칭지원금 합계 계산</span></a></li>
+<li data-k="군인 월급 복무기간 총액 계산기 입대월과 군 구분으로 이병~병장 월급을 더해 복무기간 동안 받는 총 봉급 계산 군대  병사 월급 병사월급 군인월급 병장월급 군월급 봉급"><a href="soldier-pay-total.html"><span class="t">군인 월급 복무기간 총액 계산기</span><span class="d">입대월과 군 구분으로 이병~병장 월급을 더해 복무기간 동안 받는 총 봉급 계산</span></a></li>
+<li data-k="전역할 때 모이는 돈 계산기 봉급·장병적금·매칭지원금·생활비를 합쳐 전역할 때 모을 수 있는 목돈 계산 군대  병사 전역 모이는돈"><a href="discharge-money.html"><span class="t">전역할 때 모이는 돈 계산기</span><span class="d">봉급·장병적금·매칭지원금·생활비를 합쳐 전역할 때 모을 수 있는 목돈 계산</span></a></li>
   </ul></section>
   <section id="study" class="cat-section"><div class="section-head"><h2>학생·수험</h2><a class="more" href="student-calculators.html">전체 보기</a></div><ul class="calc-list">
-<li><a href="school-grade.html"><span class="t">내신 등급 계산기 (9등급·5등급)</span><span class="d">석차와 수강자 수로 내신 9등급제·5등급제 등급과 백분위 계산</span></a></li>
+<li data-k="내신 등급 계산기 (9등급·5등급) 석차와 수강자 수로 내신 9등급제·5등급제 등급과 백분위 계산 학생·수험  내신 등급"><a href="school-grade.html"><span class="t">내신 등급 계산기 (9등급·5등급)</span><span class="d">석차와 수강자 수로 내신 9등급제·5등급제 등급과 백분위 계산</span></a></li>
   </ul></section>
   <section id="baby" class="cat-section"><div class="section-head"><h2>임신·육아</h2><a class="more" href="baby-calculators.html">전체 보기</a></div><ul class="calc-list">
-<li><a href="child-benefit-total.html"><span class="t">부모급여·아동수당 총액 계산기</span><span class="d">아이 한 명이 자라는 동안 받는 첫만남이용권·부모급여·아동수당·양육수당 합계</span></a></li>
-<li><a href="daycare-vs-home.html"><span class="t">어린이집 vs 가정양육 지원금 비교</span><span class="d">아이 나이별로 어린이집 보낼 때와 집에서 키울 때 받는 현금·부담 비용 비교</span></a></li>
-<li><a href="dual-parental-leave.html"><span class="t">부부 육아휴직 급여 계산기 (6+6)</span><span class="d">엄마·아빠가 함께 육아휴직하면 받는 6+6 부모육아휴직제 급여와 일반 육아휴직 비교</span></a></li>
-<li><a href="baby-growth-percentile.html"><span class="t">아기 성장 백분위 계산기 (WHO)</span><span class="d">0~36개월 아기의 키·몸무게를 WHO 성장 기준으로 백분위(상위 몇 %) 계산</span></a></li>
+<li data-k="부모급여·아동수당 총액 계산기 아이 한 명이 자라는 동안 받는 첫만남이용권·부모급여·아동수당·양육수당 합계 임신·육아  "><a href="child-benefit-total.html"><span class="t">부모급여·아동수당 총액 계산기</span><span class="d">아이 한 명이 자라는 동안 받는 첫만남이용권·부모급여·아동수당·양육수당 합계</span></a></li>
+<li data-k="어린이집 vs 가정양육 지원금 비교 아이 나이별로 어린이집 보낼 때와 집에서 키울 때 받는 현금·부담 비용 비교 임신·육아  "><a href="daycare-vs-home.html"><span class="t">어린이집 vs 가정양육 지원금 비교</span><span class="d">아이 나이별로 어린이집 보낼 때와 집에서 키울 때 받는 현금·부담 비용 비교</span></a></li>
+<li data-k="부부 육아휴직 급여 계산기 (6+6) 엄마·아빠가 함께 육아휴직하면 받는 6+6 부모육아휴직제 급여와 일반 육아휴직 비교 임신·육아  "><a href="dual-parental-leave.html"><span class="t">부부 육아휴직 급여 계산기 (6+6)</span><span class="d">엄마·아빠가 함께 육아휴직하면 받는 6+6 부모육아휴직제 급여와 일반 육아휴직 비교</span></a></li>
+<li data-k="아기 성장 백분위 계산기 (WHO) 0~36개월 아기의 키·몸무게를 WHO 성장 기준으로 백분위(상위 몇 %) 계산 임신·육아  "><a href="baby-growth-percentile.html"><span class="t">아기 성장 백분위 계산기 (WHO)</span><span class="d">0~36개월 아기의 키·몸무게를 WHO 성장 기준으로 백분위(상위 몇 %) 계산</span></a></li>
   </ul></section>
   <section id="biz" class="cat-section"><div class="section-head"><h2>자영업</h2><a class="more" href="business-calculators.html">전체 보기</a></div><ul class="calc-list">
-<li><a href="employee-cost.html"><span class="t">직원 1명 고용 총비용 계산기</span><span class="d">월급에 사업주 4대보험·퇴직금 적립까지 더해 직원 1명 고용에 드는 진짜 비용</span></a></li>
-<li><a href="simple-vat.html"><span class="t">간이과세자 부가세 계산기</span><span class="d">연 매출과 업종 부가가치율로 간이과세자 부가가치세 납부액 계산 (4,800만 원 미만 면제)</span></a></li>
-<li><a href="card-fee.html"><span class="t">카드수수료 계산기 (가맹점 우대수수료)</span><span class="d">연 매출 구간별 영세·중소가맹점 우대수수료율로 한 달·1년 카드수수료 계산</span></a></li>
-<li><a href="yellow-umbrella-tax.html"><span class="t">노란우산공제 절세 계산기</span><span class="d">사업소득금액과 연 납입액으로 노란우산공제 소득공제 한도와 줄어드는 세금 계산</span></a></li>
+<li data-k="직원 1명 고용 총비용 계산기 월급에 사업주 4대보험·퇴직금 적립까지 더해 직원 1명 고용에 드는 진짜 비용 자영업  "><a href="employee-cost.html"><span class="t">직원 1명 고용 총비용 계산기</span><span class="d">월급에 사업주 4대보험·퇴직금 적립까지 더해 직원 1명 고용에 드는 진짜 비용</span></a></li>
+<li data-k="간이과세자 부가세 계산기 연 매출과 업종 부가가치율로 간이과세자 부가가치세 납부액 계산 (4,800만 원 미만 면제) 자영업  부가세 부가가치세 세금"><a href="simple-vat.html"><span class="t">간이과세자 부가세 계산기</span><span class="d">연 매출과 업종 부가가치율로 간이과세자 부가가치세 납부액 계산 (4,800만 원 미만 면제)</span></a></li>
+<li data-k="카드수수료 계산기 (가맹점 우대수수료) 연 매출 구간별 영세·중소가맹점 우대수수료율로 한 달·1년 카드수수료 계산 자영업  "><a href="card-fee.html"><span class="t">카드수수료 계산기 (가맹점 우대수수료)</span><span class="d">연 매출 구간별 영세·중소가맹점 우대수수료율로 한 달·1년 카드수수료 계산</span></a></li>
+<li data-k="노란우산공제 절세 계산기 사업소득금액과 연 납입액으로 노란우산공제 소득공제 한도와 줄어드는 세금 계산 자영업  "><a href="yellow-umbrella-tax.html"><span class="t">노란우산공제 절세 계산기</span><span class="d">사업소득금액과 연 납입액으로 노란우산공제 소득공제 한도와 줄어드는 세금 계산</span></a></li>
   </ul></section>
   <section id="home" class="cat-section"><div class="section-head"><h2>집·이사</h2><a class="more" href="housing-calculators.html">전체 보기</a></div><ul class="calc-list">
-<li><a href="jeonse-vs-wolse.html"><span class="t">전세 vs 월세 비교 계산기</span><span class="d">전세대출 이자·보증금 기회비용과 월세를 한 달 비용으로 바꿔 비교</span></a></li>
-<li><a href="brokerage-fee.html"><span class="t">부동산 중개보수(복비) 계산기</span><span class="d">주택 매매·전세·월세 거래금액별 법정 중개보수 상한 계산 (2021.10 개정 요율)</span></a></li>
-<li><a href="subscription-score.html"><span class="t">청약 가점 계산기</span><span class="d">무주택기간·부양가족 수·청약통장 가입기간으로 청약 가점(84점 만점) 계산</span></a></li>
-<li><a href="jeonse-ratio-risk.html"><span class="t">전세가율 위험도 계산기 (깡통전세 체크)</span><span class="d">매매가·전세보증금·선순위 대출로 전세가율과 깡통전세 위험, 보증보험 가입 가능성 확인</span></a></li>
-<li><a href="real-housing-cost.html"><span class="t">한 달 실제 주거비 계산기</span><span class="d">월세·관리비·공과금·보증금 기회비용·대출이자·교통비까지 더한 진짜 주거비</span></a></li>
-<li><a href="jeonse-loan-interest.html"><span class="t">전세대출 이자 계산기</span><span class="d">전세자금대출 금액·금리로 월 이자와 계약기간 총이자, 다른 금리와 차이 계산</span></a></li>
-<li><a href="first-home-acq-tax.html"><span class="t">생애최초 주택 취득세 계산기</span><span class="d">집값과 면적으로 1주택 취득세·지방교육세·농특세와 생애최초 감면(최대 200만 원) 계산</span></a></li>
+<li data-k="전세 vs 월세 비교 계산기 전세대출 이자·보증금 기회비용과 월세를 한 달 비용으로 바꿔 비교 집·이사  "><a href="jeonse-vs-wolse.html"><span class="t">전세 vs 월세 비교 계산기</span><span class="d">전세대출 이자·보증금 기회비용과 월세를 한 달 비용으로 바꿔 비교</span></a></li>
+<li data-k="부동산 중개보수(복비) 계산기 주택 매매·전세·월세 거래금액별 법정 중개보수 상한 계산 (2021.10 개정 요율) 집·이사  복비 중개수수료 부동산수수료"><a href="brokerage-fee.html"><span class="t">부동산 중개보수(복비) 계산기</span><span class="d">주택 매매·전세·월세 거래금액별 법정 중개보수 상한 계산 (2021.10 개정 요율)</span></a></li>
+<li data-k="청약 가점 계산기 무주택기간·부양가족 수·청약통장 가입기간으로 청약 가점(84점 만점) 계산 집·이사  청약 가점"><a href="subscription-score.html"><span class="t">청약 가점 계산기</span><span class="d">무주택기간·부양가족 수·청약통장 가입기간으로 청약 가점(84점 만점) 계산</span></a></li>
+<li data-k="전세가율 위험도 계산기 (깡통전세 체크) 매매가·전세보증금·선순위 대출로 전세가율과 깡통전세 위험, 보증보험 가입 가능성 확인 집·이사  "><a href="jeonse-ratio-risk.html"><span class="t">전세가율 위험도 계산기 (깡통전세 체크)</span><span class="d">매매가·전세보증금·선순위 대출로 전세가율과 깡통전세 위험, 보증보험 가입 가능성 확인</span></a></li>
+<li data-k="한 달 실제 주거비 계산기 월세·관리비·공과금·보증금 기회비용·대출이자·교통비까지 더한 진짜 주거비 집·이사  "><a href="real-housing-cost.html"><span class="t">한 달 실제 주거비 계산기</span><span class="d">월세·관리비·공과금·보증금 기회비용·대출이자·교통비까지 더한 진짜 주거비</span></a></li>
+<li data-k="전세대출 이자 계산기 전세자금대출 금액·금리로 월 이자와 계약기간 총이자, 다른 금리와 차이 계산 집·이사  "><a href="jeonse-loan-interest.html"><span class="t">전세대출 이자 계산기</span><span class="d">전세자금대출 금액·금리로 월 이자와 계약기간 총이자, 다른 금리와 차이 계산</span></a></li>
+<li data-k="생애최초 주택 취득세 계산기 집값과 면적으로 1주택 취득세·지방교육세·농특세와 생애최초 감면(최대 200만 원) 계산 집·이사  취득세 집 살때 세금"><a href="first-home-acq-tax.html"><span class="t">생애최초 주택 취득세 계산기</span><span class="d">집값과 면적으로 1주택 취득세·지방교육세·농특세와 생애최초 감면(최대 200만 원) 계산</span></a></li>
   </ul></section>
   <section id="car" class="cat-section"><div class="section-head"><h2>차·교통</h2><a class="more" href="car-calculators.html">전체 보기</a></div><ul class="calc-list">
-<li><a href="car-tax-prepay.html"><span class="t">자동차세 연납 할인 계산기</span><span class="d">배기량·차령으로 1년 자동차세를 구하고 1·3·6·9월 연납 할인액 계산</span></a></li>
-<li><a href="speeding-fine.html"><span class="t">과속 과태료·범칙금·벌점 계산기</span><span class="d">제한속도와 내 속도로 승용차 과속 과태료(카메라)·범칙금(현장 단속)·벌점 계산, 어린이보호구역 포함</span></a></li>
+<li data-k="자동차세 연납 할인 계산기 배기량·차령으로 1년 자동차세를 구하고 1·3·6·9월 연납 할인액 계산 차·교통  자동차세 연납 세금"><a href="car-tax-prepay.html"><span class="t">자동차세 연납 할인 계산기</span><span class="d">배기량·차령으로 1년 자동차세를 구하고 1·3·6·9월 연납 할인액 계산</span></a></li>
+<li data-k="과속 과태료·범칙금·벌점 계산기 제한속도와 내 속도로 승용차 과속 과태료(카메라)·범칙금(현장 단속)·벌점 계산, 어린이보호구역 포함 차·교통  딱지 과태료 범칙금 속도위반"><a href="speeding-fine.html"><span class="t">과속 과태료·범칙금·벌점 계산기</span><span class="d">제한속도와 내 속도로 승용차 과속 과태료(카메라)·범칙금(현장 단속)·벌점 계산, 어린이보호구역 포함</span></a></li>
   </ul></section>
-  <article class="guide">
+  <article class="guide" id="site-guide">
     <h2>이 사이트의 계산 기준</h2>
     <p>최저임금·보험료율·지원금처럼 해마다 바뀌는 숫자는 고용노동부, 보건복지부, 국세청, 금융위원회 등 공식 발표를 확인해 반영하고, 법이 정한 계산식은 법령 원문을 기준으로 합니다. 확정 전인 숫자는 계산기 화면에 따로 표시해요. 마지막 확인일과 출처는 페이지 맨 아래에 있습니다.</p>
     <section class="faq"><h2>자주 묻는 질문</h2>

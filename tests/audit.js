@@ -514,8 +514,31 @@ const browserRounds = async () => {
     res[f] = { errs, info, changed, clearedOk, clearedText };
     await p.close();
   }
+  // 메인 화면 계산기 검색: 검색어마다 보이는 계산기 이름을 모음
+  const search = {};
+  { const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(String(e)));
+    await p.goto('file://' + path.join(ROOT, 'index.html')); await p.waitForTimeout(120);
+    const total = await p.$$eval('.cat-section li[data-k]', els => els.length);
+    for (const q of ['주휴', '주휴 수당', '복비', '병사 월급', '월급 병사', '3.3', 'ㅋㅋ없는말', '']) {
+      await p.fill('#q', q); await p.dispatchEvent('#q', 'input'); await p.waitForTimeout(30);
+      search[q] = await p.evaluate(() => ({ names: [...document.querySelectorAll('.cat-section li[data-k]')].filter(li => li.offsetParent).map(li => li.querySelector('.t').textContent),
+        status: document.getElementById('q-status').hidden ? '' : document.getElementById('q-status').textContent, gridShown: !!document.getElementById('list').offsetParent,
+        scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth })); }
+    search._total = total; search._errs = errs; await p.close(); }
   await b.close();
   round(11, '브라우저: 오류 없이 열리고 결과가 나옴 (모바일 360px)', () => {
+    // 메인 계산기 검색
+    const s = search, all = s[''].names.length;
+    ok(!s._errs.length, `메인 검색 오류: ${s._errs.join(' | ')}`);
+    ok(all === s._total && s[''].gridShown && !s[''].status, '검색어를 지우면 계산기 전체와 분야 칸이 다시 보여야 함');
+    ok(s['주휴'].names.length >= 2 && s['주휴'].names.length < all, `"주휴" 검색 결과 이상: ${s['주휴'].names.join(',')}`);
+    ok(s['주휴 수당'].names.some(n => n === '주휴수당 계산기'), '"주휴 수당"(띄어쓰기)으로 주휴수당 계산기를 못 찾음');
+    ok(s['복비'].names.some(n => /중개보수|복비/.test(n)), '"복비"로 중개보수 계산기를 못 찾음');
+    ok(s['병사 월급'].names.length >= 1 && s['월급 병사'].names.length === s['병사 월급'].names.length, '"병사 월급"/"월급 병사" 결과가 다름');
+    ok(s['3.3'].names.length >= 1, '"3.3" 검색 결과 없음');
+    ok(s['ㅋㅋ없는말'].names.length === 0 && /없어요/.test(s['ㅋㅋ없는말'].status) && !s['ㅋㅋ없는말'].gridShown, '없는 검색어일 때 안내 문구가 안 나옴');
+    ok(/주휴/.test(s['주휴'].status) && !s['주휴'].gridShown, '검색 중 개수 안내/분야 칸 숨김 이상');
+    ok(Object.keys(s).filter(k => !k.startsWith('_')).every(k => s[k].scrollW <= s[k].clientW), '검색 중 가로 넘침');
     HTML.forEach(f => { const r = res[f]; ok(!r.errs.length, `${f} 콘솔 오류: ${r.errs.join(' | ').slice(0, 200)}`); if (r.info.hasForm) ok(r.info.outText && r.info.outText.trim().length > 3, `${f} 기본값으로 결과가 안 나옴`); ok(!r.info.body.includes('-->'), `${f} 주석이 화면에 보임`); });
   });
   round(12, '브라우저: 입력을 바꾸면 즉시 다시 계산, 모두 지워도 오류 없음', () => {
