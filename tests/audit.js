@@ -147,10 +147,15 @@ round(3, '독립 재구현과 무작위 입력 교차검증', () => {
     const pw = ri(50, 800) * 10000, pm = ri(1, 18), six = pick(['y', 'n']), pl = run('parental-leave-pay', { wage: pw, months: pm, six }).values;
     let pt = 0; for (let i = 0; i < pm; i++) pt += six === 'y' ? sixRef(pw, i) : leaveRef(pw, i);
     near(pl.total, pt, 0, `parental-leave w=${pw} m=${pm} six=${six}`);
+    { const nw = ri(1, 20), pc = run('parental-leave-pay', { wage: pw, months: pm, six, now: nw }).values, ni = Math.min(nw, pm) - 1;
+      near(pc.cur, six === 'y' ? sixRef(pw, ni) : leaveRef(pw, ni), 0, `parental-leave 이번 달 w=${pw} m=${pm} now=${nw}`); near(pc.total, pt, 0, 'parental-leave now 바꿔도 총액 같음'); }
     // 출산휴가 급여 (처음 60·75일 회사 통상임금 전액, 나머지 고용보험 30일당 220만 상한)
     const mw = ri(50, 800) * 10000 + pick([0, 3333, 7777]), mk = pick(['one', 'multi', 'preemie']), ml = run('maternity-leave-pay', { wage: mw, kind: mk }).values;
     const [mDays, mFirst] = { one: [90, 60], multi: [120, 75], preemie: [100, 60] }[mk], mGov = Math.floor(Math.min(mw, 22e5) * (mDays - mFirst) / 30 / 10 + 1e-9) * 10;
     near(ml.emp, Math.floor(mw * mFirst / 30 + 1e-9), 0, `maternity emp w=${mw} ${mk}`); near(ml.gov, mGov, 0, `maternity gov w=${mw} ${mk}`); near(ml.total, ml.emp + ml.gov, 0, 'maternity total');
+    { const mn = ri(1, 4), mc = run('maternity-leave-pay', { wage: mw, kind: mk, now: mn }).values, bi = Math.min(mn, Math.ceil(mDays / 30)) - 1, s = bi * 30, e = Math.min(s + 30, mDays);
+      const cE = d => Math.floor(mw * Math.min(d, mFirst) / 30 + 1e-9), cG = d => Math.floor(Math.min(mw, 22e5) * Math.max(0, d - mFirst) / 30 / 10 + 1e-9) * 10;
+      near(mc.cur, cE(e) - cE(s) + cG(e) - cG(s), 0, `maternity 이번 달 w=${mw} ${mk} now=${mn}`); }
     // 부부 6+6
     const wa = ri(50, 800) * 10000, wb = ri(50, 800) * 10000, ma = ri(0, 18), mb = ri(0, 18), dp = run('dual-parental-leave', { wa, ma, wb, mb }).values;
     const both = ma > 0 && mb > 0; let s6 = 0; for (let i = 0; i < ma; i++) s6 += both ? sixRef(wa, i) : leaveRef(wa, i); for (let i = 0; i < mb; i++) s6 += both ? sixRef(wb, i) : leaveRef(wb, i);

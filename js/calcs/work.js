@@ -287,14 +287,16 @@
     slug: 'parental-leave-pay', cat: 'work', name: '육아휴직 급여 계산기',
     short: '월 통상임금과 휴직 개월 수로 매달 받는 육아휴직 급여와 총액 계산 (6+6 포함)',
     desc: '육아휴직 급여 계산기. 1~3개월 월 최대 250만원, 4~6개월 200만원, 7개월부터 160만원 상한과 6+6 부모육아휴직제(최대 450만원)를 반영해 월별 금액과 총액을 계산합니다.',
-    lead: '통상임금과 휴직 기간을 넣으면 <strong>매달 받는 육아휴직 급여</strong>와 총액을 보여드려요.',
+    lead: '통상임금과 <strong>지금 몇 개월째인지</strong> 넣으면 <strong>이번 달 받는 육아휴직 급여</strong>와 달마다 받는 돈, 총액을 보여드려요.',
     inputs: [
       { id: 'wage', type: 'money', label: '월 통상임금 (세전)', value: 3000000 },
       { id: 'months', type: 'number', label: '육아휴직 기간', unit: '개월', value: 12, max: 18, min: 1 },
+      { id: 'now', type: 'number', label: '이번 달은 몇 개월째인가요?', unit: '개월째', value: 1, max: 18, min: 1 },
       { id: 'six', type: 'seg', label: '6+6 부모육아휴직제 (생후 18개월 내 부모 모두 사용)', value: 'n', options: [['n', '해당 없음'], ['y', '해당 (두 번째 사용자 포함)']] }],
     run: function (v, H) {
       if (!H.pos(v.wage, v.months)) return null;
       var P = H.ext.parentalLeave, n = H.clamp(Math.round(v.months), 1, 18), rows = [], total = 0;
+      var now = H.clamp(Math.round(H.pos(v.now) ? v.now : 1), 1, n);
       for (var i = 1; i <= n; i++) {
         var amt;
         if (v.six === 'y' && i <= 6) amt = Math.min(v.wage, P.sixPlusSixMax[i - 1]);
@@ -304,14 +306,16 @@
         amt = Math.max(amt, P.min); rows.push(amt); total += amt;
       }
       return {
-        tone: 'ok', title: n + '개월 총액', big: H.won(total), text: '월평균 ' + H.won(total / n),
-        html: '<div class="schedule">' + rows.map(function (a, i) { return '<div class="on">' + (i + 1) + '개월 · ' + H.man(a) + '</div>'; }).join('') + '</div>',
+        tone: 'ok', title: now + '개월째에 받는 돈', big: H.won(rows[now - 1]),
+        text: n + '개월 총액 <b>' + H.won(total) + '</b> · 월평균 ' + H.won(total / n),
+        html: '<div class="schedule">' + rows.map(function (a, i) { return '<div' + (i + 1 === now ? ' class="on"' : '') + '>' + (i + 1) + '개월째 · ' + H.man(a) + (i + 1 === now ? ' ◀' : '') + '</div>'; }).join('') + '</div>',
         notes: ['2025년부터 사후지급금(25%)이 폐지되어 매달 전액을 받아요. 6+6은 두 번째로 휴직하는 부모가 사용할 때 첫 번째 부모의 첫 6개월분도 소급해 상향 지급돼요. 육아휴직은 부모 각각 최대 1년 6개월(부모 모두 3개월 이상 사용 등 요건)까지 가능해요.'],
-        values: { total: total, m1: rows[0] }
+        values: { total: total, m1: rows[0], cur: rows[now - 1], now: now }
       };
     },
     tests: [{ in: { wage: 3000000, months: 12, six: 'n' }, out: { total: 23100000 } }, { in: { wage: 3000000, months: 12, six: 'y' }, out: { total: 26600000 } },
-      { in: { wage: 6000000, months: 6, six: 'y' }, out: { total: 20000000 } }, { in: { wage: 600000, months: 1 }, out: { m1: 700000 } }],
+      { in: { wage: 6000000, months: 6, six: 'y' }, out: { total: 20000000 } }, { in: { wage: 600000, months: 1 }, out: { m1: 700000 } },
+      { in: { wage: 3000000, months: 12, now: 4, six: 'n' }, out: { cur: 2000000 } }, { in: { wage: 3000000, months: 12, now: 8, six: 'n' }, out: { cur: 1600000 } }, { in: { wage: 4000000, months: 12, now: 5, six: 'y' }, out: { cur: 4000000 } }, { in: { wage: 3000000, months: 6, now: 10 }, out: { now: 6, cur: 2000000 } }],
     article: function (H) { var P = H.ext.parentalLeave; return '<h2>육아휴직 급여 기준 (2025년 개편 이후)</h2><div class="table-scroll"><table><thead><tr><th>기간</th><th>지급률</th><th class="num">월 상한</th></tr></thead><tbody><tr><td>1~3개월</td><td>통상임금 100%</td><td class="num">' + H.won(P.months1to3.max) + '</td></tr><tr><td>4~6개월</td><td>통상임금 100%</td><td class="num">' + H.won(P.months4to6.max) + '</td></tr><tr><td>7개월~</td><td>통상임금 80%</td><td class="num">' + H.won(P.months7plus.max) + '</td></tr></tbody></table></div><p>모든 달의 하한은 ' + H.won(P.min) + '입니다.</p><h2>6+6 부모육아휴직제</h2><p>자녀가 생후 18개월 이내일 때 부모가 모두 육아휴직을 쓰면, 각자 첫 6개월 동안 통상임금 100%를 다음 상한까지 받습니다.</p><p>' + P.sixPlusSixMax.map(function (m, i) { return (i + 1) + '개월 ' + H.man(m); }).join(' · ') + '</p><h2>예시</h2><p>통상임금 300만 원으로 12개월 쉬면 250만×3 + 200만×3 + 160만×6 = <strong>2,310만 원</strong>입니다.</p>'; },
     faqs: [
       { q: '통상임금이 뭔가요?', a: '<p>매달 정기적·일률적으로 받는 기본급과 고정수당입니다. 연장근로수당처럼 매달 달라지는 돈은 빠져요.</p>' },

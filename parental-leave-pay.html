@@ -43,10 +43,11 @@
 <main class="wrap">
   <nav class="breadcrumb" aria-label="현재 위치"><a href="index.html">홈</a> › <a href="alba-calculators.html">알바·근로</a> › 육아휴직 급여 계산기</nav>
   <h1>육아휴직 급여 계산기</h1>
-  <p class="lead">통상임금과 휴직 기간을 넣으면 <strong>매달 받는 육아휴직 급여</strong>와 총액을 보여드려요.</p>
+  <p class="lead">통상임금과 <strong>지금 몇 개월째인지</strong> 넣으면 <strong>이번 달 받는 육아휴직 급여</strong>와 달마다 받는 돈, 총액을 보여드려요.</p>
 <form id="f" class="card calc" novalidate>
 <div class="field"><label for="wage">월 통상임금 (세전)</label><div class="unit" data-unit="원"><input id="wage" type="text" inputmode="numeric" data-money value="3,000,000" autocomplete="off"></div></div>
 <div class="field"><label for="months">육아휴직 기간</label><div class="unit" data-unit="개월"><input id="months" type="number" inputmode="decimal" min="1" max="18" step="any" value="12"></div></div>
+<div class="field"><label for="now">이번 달은 몇 개월째인가요?</label><div class="unit" data-unit="개월째"><input id="now" type="number" inputmode="decimal" min="1" max="18" step="any" value="1"></div></div>
 <div class="field"><span class="label" id="sixL">6+6 부모육아휴직제 (생후 18개월 내 부모 모두 사용)</span><div class="seg" role="radiogroup" aria-labelledby="sixL"><label><input type="radio" name="six" value="n" checked> 해당 없음</label><label><input type="radio" name="six" value="y"> 해당 (두 번째 사용자 포함)</label></div></div>
 <div id="out" class="result" aria-live="polite"></div>
 </form>

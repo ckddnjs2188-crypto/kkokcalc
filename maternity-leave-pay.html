@@ -43,10 +43,11 @@
 <main class="wrap">
   <nav class="breadcrumb" aria-label="현재 위치"><a href="index.html">홈</a> › <a href="baby-calculators.html">임신·육아</a> › 출산휴가 급여 계산기</nav>
   <h1>출산휴가 급여 계산기</h1>
-  <p class="lead">월 통상임금을 넣으면 <strong>출산휴가 동안 받는 돈</strong>을 회사 몫과 고용보험 몫으로 나눠 보여드려요.</p>
+  <p class="lead">월 통상임금과 <strong>지금 몇 개월째인지</strong> 넣으면 <strong>이번 달 받는 돈</strong>과 출산휴가 전체 총액을 보여드려요.</p>
 <form id="f" class="card calc" novalidate>
 <div class="field"><label for="wage">월 통상임금 (세전)</label><div class="unit" data-unit="원"><input id="wage" type="text" inputmode="numeric" data-money value="3,000,000" autocomplete="off"></div></div>
 <div class="field"><span class="label" id="kindL">출산 경우</span><div class="seg" role="radiogroup" aria-labelledby="kindL"><label><input type="radio" name="kind" value="one" checked> 한 명 (90일)</label><label><input type="radio" name="kind" value="multi"> 쌍둥이 이상 (120일)</label><label><input type="radio" name="kind" value="preemie"> 미숙아 (100일)</label></div></div>
+<div class="field"><label for="now">이번 달은 출산휴가 몇 개월째인가요?</label><div class="unit" data-unit="개월째"><input id="now" type="number" inputmode="decimal" min="1" max="4" step="any" value="1"></div></div>
 <div id="out" class="result" aria-live="polite"></div>
 </form>
   <div class="disclaimer" role="note"><strong>꼭 읽어주세요.</strong> 이 결과는 입력한 값으로 계산한 <strong>참고용</strong>이며 법적 효력이 없습니다. 실제 계약 내용, 기관의 최종 결정, 개인 상황에 따라 달라질 수 있어요. 정확한 확인은 <a href="tel:1350">고용노동부 고객상담센터 ☎ 1350</a>에 문의하세요.</div>

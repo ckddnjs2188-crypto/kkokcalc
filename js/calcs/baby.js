@@ -237,27 +237,40 @@
     slug: 'maternity-leave-pay', cat: 'baby', name: '출산휴가 급여 계산기', consult: '<a href="tel:1350">고용노동부 고객상담센터 ☎ 1350</a>',
     short: '월 통상임금으로 출산휴가 90일(쌍둥이 120일) 동안 회사와 고용보험에서 받는 돈 계산',
     desc: '출산휴가 급여 계산기. 출산전후휴가 90일(미숙아 100일, 쌍둥이 이상 120일) 동안 처음 60일은 회사가 통상임금 전액, 마지막 30일은 고용보험이 월 최대 220만원을 주는 기준으로 총액과 기간별 금액을 계산합니다.',
-    lead: '월 통상임금을 넣으면 <strong>출산휴가 동안 받는 돈</strong>을 회사 몫과 고용보험 몫으로 나눠 보여드려요.',
+    lead: '월 통상임금과 <strong>지금 몇 개월째인지</strong> 넣으면 <strong>이번 달 받는 돈</strong>과 출산휴가 전체 총액을 보여드려요.',
     inputs: [
       { id: 'wage', type: 'money', label: '월 통상임금 (세전)', value: 3000000 },
-      { id: 'kind', type: 'seg', label: '출산 경우', value: 'one', options: [['one', '한 명 (90일)'], ['multi', '쌍둥이 이상 (120일)'], ['preemie', '미숙아 (100일)']] }],
+      { id: 'kind', type: 'seg', label: '출산 경우', value: 'one', options: [['one', '한 명 (90일)'], ['multi', '쌍둥이 이상 (120일)'], ['preemie', '미숙아 (100일)']] },
+      { id: 'now', type: 'number', label: '이번 달은 출산휴가 몇 개월째인가요?', unit: '개월째', value: 1, max: 4, min: 1 }],
     run: function (v, H) {
       if (!H.pos(v.wage)) return null;
       var M = H.ext.maternityLeave, K = M.kinds[v.kind] || M.kinds.one, last = K.days - K.first;
-      var emp = H.floor(v.wage * K.first / 30), gov = H.floor10(Math.min(v.wage, M.cap30) * last / 30), total = emp + gov;
+      // 30일씩 나눠 달마다 받는 돈: 회사 몫(처음 기간, 통상임금 전액) + 고용보험 몫(나머지, 30일에 상한까지)
+      var blocks = [], emp = 0, gov = 0, nb = Math.ceil(K.days / 30);
+      // 누적 금액의 차이로 달마다 금액을 구해, 달별 금액을 더하면 공식 총액(90일 660만 원 상한 등)과 정확히 같게 함
+      var cumE = function (d) { return H.floor(v.wage * Math.min(d, K.first) / 30); }, cumG = function (d) { return H.floor10(Math.min(v.wage, M.cap30) * Math.max(0, d - K.first) / 30); };
+      for (var i = 0; i < nb; i++) {
+        var s = i * 30, e = Math.min(s + 30, K.days);
+        var be = cumE(e) - cumE(s), bg = cumG(e) - cumG(s);
+        blocks.push({ from: s + 1, to: e, emp: be, gov: bg, sum: be + bg }); emp += be; gov += bg;
+      }
+      var total = emp + gov, now = H.clamp(Math.round(H.pos(v.now) ? v.now : 1), 1, nb), cur = blocks[now - 1];
+      var who = function (b) { return b.emp && b.gov ? '회사 ' + H.man(b.emp) + ' + 고용보험 ' + H.man(b.gov) : b.emp ? '회사가 통상임금 전액' : '고용보험 (최대 ' + H.man(M.cap30) + ')'; };
       return {
-        tone: 'ok', title: '출산휴가 ' + K.days + '일 동안 받는 돈', big: H.won(total),
-        text: '처음 ' + K.first + '일 ' + H.man(emp) + ' + 마지막 ' + last + '일 ' + H.man(gov),
-        html: '<div class="schedule"><div class="on">처음 ' + K.first + '일 · 회사가 통상임금 전액 · ' + H.won(emp) + '</div><div class="on">마지막 ' + last + '일 · 고용보험 (30일에 최대 ' + H.man(M.cap30) + ') · ' + H.won(gov) + '</div></div>',
+        tone: 'ok', title: now + '개월째(' + cur.from + '~' + cur.to + '일) 받는 돈', big: H.won(cur.sum),
+        text: who(cur) + '<br>출산휴가 ' + K.days + '일 총액 <b>' + H.won(total) + '</b>',
+        html: '<div class="schedule">' + blocks.map(function (b, i) { return '<div' + (i + 1 === now ? ' class="on"' : '') + '>' + (i + 1) + '개월째 · ' + H.man(b.sum) + (i + 1 === now ? ' ◀' : '') + '</div>'; }).join('') + '</div>',
         notes: ['중소기업 등 우선지원대상기업이면 처음 ' + K.first + '일도 고용보험이 30일에 최대 ' + H.man(M.cap30) + '까지 주고, 모자라는 금액은 회사가 채워요. 어느 쪽이든 내가 받는 총액은 같아요.',
           '고용보험 급여를 받으려면 휴가가 끝나는 날까지 고용보험 가입 기간(피보험단위기간)이 ' + M.insuredDays + '일 이상이어야 해요. 시간당 통상임금이 최저시급보다 낮으면 최저시급으로 계산해요.',
-          '정확한 금액은 고용24의 "출산전후휴가 급여 모의계산"이나 고용노동부 고객상담센터(☎1350)에서 확인하세요.'],
-        values: { total: total, emp: emp, gov: gov }
+          '회사 몫은 보통 평소 월급날에 받고, 고용보험 몫은 고용24에서 신청한 뒤 들어와요. ' + '정확한 금액은 고용24의 "출산전후휴가 급여 모의계산"이나 고용노동부 고객상담센터(☎1350)에서 확인하세요.'],
+        values: { total: total, emp: emp, gov: gov, cur: cur.sum, now: now }
       };
     },
     tests: [{ in: { wage: 3000000, kind: 'one' }, out: { total: 8200000, emp: 6000000, gov: 2200000 } }, { in: { wage: 2000000, kind: 'one' }, out: { total: 6000000 } },
       { in: { wage: 3000000, kind: 'multi' }, out: { emp: 7500000, gov: 3300000, total: 10800000 } }, { in: { wage: 3000000, kind: 'preemie' }, out: { gov: 2933330, total: 8933330 } },
-      { in: { wage: 2000000, kind: 'preemie' }, out: { gov: 2666660 } }],
+      { in: { wage: 2000000, kind: 'preemie' }, out: { gov: 2666660 } },
+      { in: { wage: 3000000, kind: 'one', now: 3 }, out: { cur: 2200000 } }, { in: { wage: 3000000, kind: 'multi', now: 3 }, out: { cur: 2600000 } },
+      { in: { wage: 3000000, kind: 'preemie', now: 4 }, out: { cur: 733330 } }, { in: { wage: 3000000, kind: 'one', now: 4 }, out: { now: 3, cur: 2200000 } }],
     article: function (H) {
       var M = H.ext.maternityLeave;
       return '<h2>출산휴가 급여, 누가 얼마를 주나요?</h2><p>출산전후휴가는 90일이에요(쌍둥이 이상 120일, 미숙아를 낳으면 100일). 처음 60일(쌍둥이 이상 75일)은 <strong>회사가 통상임금 전액</strong>을 주는 유급휴가이고, 나머지 기간은 <strong>고용보험</strong>에서 통상임금을 주되 30일에 ' + H.won(M.cap30) + '까지만 줘요.</p>' +
