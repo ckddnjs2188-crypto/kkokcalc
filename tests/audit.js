@@ -545,7 +545,9 @@ const tailRounds = () => {
       ok(!/serveone|hcw\d|@[a-z0-9-]+\.co\.kr/i.test(t), `${f}: 개인 이메일/회사 도메인`);
       ok(!/[A-Za-z0-9._%+-]+@(?!example\.com)[A-Za-z0-9.-]+\.[a-z]{2,}/.test(t.replace(/@context|@type|@media|@import|@keyframes/g, '')), `${f}: example.com 이 아닌 이메일 주소`);
       if (f.endsWith('.html')) { ok(!/알바생 계산기 모음/.test(t), `${f}: 옛 사이트 이름`); ok(!/TODO|lorem|\$\{/.test(t), `${f}: TODO/템플릿 문자열`); } });
-    ok(strip(pageText['contact.html']).includes('contact@example.com'), '문의 페이지 자리표시 이메일');
+    // 문의 페이지는 운영자 요청으로 없앴음(2026-12): 파일도, 링크도 없어야 함
+    ok(!fs.existsSync(path.join(ROOT, 'contact.html')), 'contact.html 이 남아 있음');
+    HTML.forEach(f => ok(!/href="contact\.html"|mailto:/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), `${f}: 문의 페이지·메일 링크가 남아 있음`));
   });
   round(18, '날짜 경계 (말일·윤년·연말)', () => {
     const starts = ['2024-01-31', '2024-02-29', '2025-02-28', '2025-03-31', '2025-08-31', '2025-12-31', '2026-01-01', '2026-01-31', '2027-11-30'];
